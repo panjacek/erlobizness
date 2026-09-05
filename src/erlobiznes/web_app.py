@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from .game import ErloGame
 from .lang_pl import MESSAGES
-from .models import TradeOffer, TradeResponse, AuctionBid, AuctionPass
+from .models import TradeOffer, TradeResponse, AuctionBid, AuctionPass, MortgageRequest
 import json
 import os
 import tempfile
@@ -54,7 +54,15 @@ def create_app() -> FastAPI:
 
     def advance_turn():
         g = application.state.game
+        if g.pending_extra_roll:
+            # Doubles paused the turn (purchase/payment): the roller keeps the
+            # turn. play_turn() consumes the flag and resumes the streak.
+            return
         g.current_player_idx = (g.current_player_idx + 1) % len(g.players)
+
+    def over_payload():
+        persist()
+        return {"messages": [], "state": application.state.game.get_state()}
 
     @application.get("/favicon.ico", include_in_schema=False)
     async def favicon():
@@ -93,6 +101,16 @@ def create_app() -> FastAPI:
                 "roll": None,
             }
 
+        if g.pending_payment is not None:
+            p = g.players[g.pending_payment["player_idx"]]
+            return {
+                "messages": [MESSAGES["payment_required"].format(name=p.name)],
+                "state": g.get_state(),
+                "moves": [],
+                "rolled_by": g.current_player_idx,
+                "roll": None,
+            }
+
         if g.active_auction is not None:
             return {
                 "messages": [MESSAGES["auction_in_progress"]],
@@ -109,7 +127,7 @@ def create_app() -> FastAPI:
         if player.money < 0:
             g.game_over = True
 
-        if not g.game_over and g.pending_purchase is None:
+        if not g.game_over and g.pending_purchase is None and g.pending_payment is None:
             advance_turn()
 
         persist()
@@ -124,6 +142,8 @@ def create_app() -> FastAPI:
     @application.post("/purchase/decide")
     async def purchase_decide(decision: PurchaseDecision):
         g = application.state.game
+        if g.game_over:
+            return over_payload()
         had_pending = g.pending_purchase is not None
         messages = g.decide_purchase(decision.decision == "buy")
         if (
@@ -141,6 +161,8 @@ def create_app() -> FastAPI:
     @application.post("/trade/offer")
     async def trade_offer(offer: TradeOffer):
         g = application.state.game
+        if g.game_over:
+            return over_payload()
         if offer.proposer_idx != g.current_player_idx:
             raise HTTPException(
                 status_code=400, detail="Only current player can propose trade"
@@ -158,6 +180,8 @@ def create_app() -> FastAPI:
     @application.post("/trade/respond")
     async def trade_respond(resp: TradeResponse):
         g = application.state.game
+        if g.game_over:
+            return over_payload()
         messages = g.respond_trade(resp.responder_idx, resp.response, resp.new_price)
         persist()
         return {"messages": messages, "state": g.get_state()}
@@ -174,15 +198,84 @@ def create_app() -> FastAPI:
     @application.post("/auction/pass")
     async def auction_pass(pass_req: AuctionPass):
         g = application.state.game
-        original_player = (
-            g.active_auction["original_player"] if g.active_auction else None
-        )
+        had_auction = g.active_auction is not None
+        original_player = g.active_auction["original_player"] if had_auction else None
         messages = g.pass_bid(pass_req.player_idx)
+        if not had_auction:
+            # Nothing to pass on: pass_bid() already reported it. Do not
+            # touch the turn, and do not compute (original_player + 1) below.
+            persist()
+            return {"messages": messages, "state": g.get_state()}
         if g.active_auction is not None:
             g.current_player_idx = g.active_auction["auction_turn"]
+        elif g.pending_extra_roll:
+            # The original player rolled doubles before the auction; hand the
+            # turn back so play_turn() can resume the streak.
+            g.current_player_idx = original_player
         else:
             # Auction ended: turn goes to player after the original decliner
             g.current_player_idx = (original_player + 1) % len(g.players)
+        persist()
+        return {"messages": messages, "state": g.get_state()}
+
+    @application.post("/mortgage")
+    async def mortgage(req: MortgageRequest):
+        g = application.state.game
+        if g.game_over:
+            return over_payload()
+        messages = g.handle_mortgage(req.player_idx, req.property_id)
+        persist()
+        return {"messages": messages, "state": g.get_state()}
+
+    @application.post("/unmortgage")
+    async def unmortgage(req: MortgageRequest):
+        g = application.state.game
+        if g.game_over:
+            return over_payload()
+        messages = g.handle_unmortgage(req.player_idx, req.property_id)
+        persist()
+        return {"messages": messages, "state": g.get_state()}
+
+    @application.post("/purchase/try")
+    async def purchase_try():
+        g = application.state.game
+        if g.game_over:
+            return over_payload()
+        had_pending = g.pending_purchase is not None
+        messages = g.try_buy_after_mortgage()
+        if had_pending and g.pending_purchase is None and not g.game_over:
+            advance_turn()
+        persist()
+        return {"messages": messages, "state": g.get_state()}
+
+    @application.post("/purchase/auction")
+    async def purchase_auction():
+        g = application.state.game
+        if g.game_over:
+            return over_payload()
+        if g.pending_purchase is not None and not g.pending_purchase.get(
+            "awaiting_mortgage"
+        ):
+            persist()
+            return {"messages": [], "state": g.get_state()}
+        had_pending = g.pending_purchase is not None
+        messages = g.start_auction_from_pending()
+        if g.active_auction is not None:
+            g.current_player_idx = g.active_auction["auction_turn"]
+        elif had_pending and g.pending_purchase is None and not g.game_over:
+            advance_turn()
+        persist()
+        return {"messages": messages, "state": g.get_state()}
+
+    @application.post("/payment/resolve")
+    async def payment_resolve():
+        g = application.state.game
+        if g.game_over:
+            return over_payload()
+        had_pending = g.pending_payment is not None
+        messages = g.resolve_pending_payment()
+        if had_pending and g.pending_payment is None and not g.game_over:
+            advance_turn()
         persist()
         return {"messages": messages, "state": g.get_state()}
 
