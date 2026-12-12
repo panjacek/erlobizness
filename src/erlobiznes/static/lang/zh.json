@@ -1,0 +1,124 @@
+{
+	"game_reset": "游戏已重置。",
+	"game_over": "游戏结束！请重置重新开始。",
+	"game_over_winner": "游戏结束！获胜者：{name}",
+	"brak": "无",
+	"in_jail": "（在监狱中）",
+	"network_error": "连接错误。",
+	"page_title": "ErloBiznes - 商业冒险",
+	"net_worth": "资产：{value} $",
+	"bankrupt_suffix": "（破产）",
+	"mortgage_btn": "抵押",
+	"no_mortgageable": "没有可抵押的房产。",
+	"build_house": "建房",
+	"build_hotel": "建酒店",
+	"sell_building": "出售建筑",
+	"auction_error": "拍卖错误",
+	"trade_error": "交易错误",
+	"mortgage_confirm": "抵押 {name}？",
+	"unmortgage_confirm": "赎回 {name} 的抵押？",
+	"rent_claim_text": "{owner} 可向 {payer} 索取 {amount}$ 租金（{field}）",
+	"payment_rent_text": "{name} — 租金 {amount}$",
+	"payment_tax_text": "{name} — 税款 {amount}$",
+	"payment_card_text": "{name} — 机会卡 {amount}$",
+	"titles": {
+		"ErloBiznes": "ErloBiznes",
+		"Dziennik zdarzeń": "事件日志",
+		"Wynik rzutu": "掷骰结果",
+		"Rzuć kośćmi": "掷骰子",
+		"Resetuj grę": "重置游戏",
+		"Handluj": "交易",
+		"Szansa": "机会",
+		"Info": "信息",
+		"OK": "确定",
+		"Zaproponuj Handel": "提出交易",
+		"Gracz:": "玩家：",
+		"Akcja:": "操作：",
+		"Chcę kupić (od niego)": "想买（从他那里）",
+		"Chcę sprzedać (jemu)": "想卖（给他）",
+		"Nieruchomość:": "房产：",
+		"Cena ($):": "价格（$）：",
+		"Wyślij": "发送",
+		"Anuluj": "取消",
+		"Oferta Handlowa": "交易报价",
+		"Nowa cena ($):": "新价格（$）：",
+		"Akceptuj": "接受",
+		"Odrzuć": "拒绝",
+		"Kontroferta": "还价",
+		"Wyślij Kontrofertę": "发送还价",
+		"Akty Własności:": "产权证：",
+		"Decyzja o zakupie": "购买决定",
+		"Kup": "购买",
+		"Pomiń": "跳过",
+		"Koniec Gry": "游戏结束",
+		"Licytacja": "拍卖",
+		"Obecna oferta:": "当前出价：",
+		"Twoja oferta ($):": "你的出价（$）：",
+		"Licytuj": "出价",
+		"Pass": "放弃",
+		"Motyw": "主题",
+		"Klasyczny papier": "经典纸",
+		"Ciemny": "深色",
+		"Jasny minimal": "浅色极简",
+		"Retro CRT": "复古 CRT",
+		"Język": "语言",
+		"Zabudowa": "建设",
+		"Koniec gry (majątek)": "结束游戏（按资产）",
+		"Zastaw nieruchomość, aby uzyskać środki:": "抵押房产筹集资金：",
+		"Kup teraz": "现在购买",
+		"Nie stać cię na płatność": "无力支付",
+		"Zapłać": "付款",
+		"Upomnienie się o czynsz": "索取租金",
+		"Pobierz czynsz": "收租",
+		"Rezygnuję": "放弃",
+		"Jak grać?": "玩法说明",
+		"Sprzedaj budynki, aby uzyskać środki:": "出售建筑以筹集资金："
+	},
+	"trade": {
+		"wants_to_buy": "{proposer} 想以 {price}$ 从你手中买下 {property}。{target}，你怎么办？",
+		"wants_to_sell": "{proposer} 想以 {price}$ 把 {property} 卖给你。{target}，你怎么办？",
+		"invalid_data": "交易数据无效！"
+	},
+	"rules": {
+		"title": "游戏规则 — 快速入门",
+		"close": "关闭",
+		"sections": [
+			{
+				"h": "游戏目标",
+				"b": "成为最富有的玩家。所有对手破产时获胜，或在限时结束时以最高资产（现金＋房产＋建筑）获胜。初始资金 3000 $。"
+			},
+			{
+				"h": "你的回合",
+				"b": "点击“掷骰子”，按两个骰子之和移动。掷出双点可再掷一次，但连续第二个双点会送你进监狱。经过起点获得 400 $。玩家在同一屏幕轮流游玩。"
+			},
+			{
+				"h": "购买与拍卖",
+				"b": "落到空地块可按棋盘价格购买。若放弃（或买不起），地块以半价起拍供双方竞价，轮流出价或放弃。"
+			},
+			{
+				"h": "租金与整国",
+				"b": "落到他人地块，房主须在下一次掷骰前索取租金：点击“收租”或“放弃”。拥有某国全部未开发城市，租金翻倍。"
+			},
+			{
+				"h": "铁路与公用事业",
+				"b": "铁路租金按房主持有数量为 50/100/200/400 $。公用事业（电厂、自来水厂）：骰子之和 ×8（只持一家）或 ×20（两家）。"
+			},
+			{
+				"h": "机会与税收",
+				"b": "机会格抽卡（红/蓝）：移动、金钱、监狱或出狱卡。税格收取固定费用（如 200 $）。"
+			},
+			{
+				"h": "监狱",
+				"b": "以下情况进监狱：「进监狱」格、机会卡、连续第二个双点。坐牢 2 回合，第三回合释放（或使用出狱卡）。狱中不能买、交易、建设或收租。只是路过监狱格是“探视”，无事发生。"
+			},
+			{
+				"h": "房屋与酒店",
+				"b": "集齐某国全部城市后可建房（每城最多 4 栋），之后建酒店。须均衡建设：每回合最多 3 栋、每城 1 栋。卖建筑返一半价格。已抵押的组不能建设。"
+			},
+			{
+				"h": "交易、抵押与租金",
+				"b": "交易：点击“交易”，选择玩家、操作、房产与价格；对方可接受、拒绝或还价。抵押：点击自己的房产筹钱；赎回加价 10%。付不起款？抵押房产或卖建筑，否则破产并把一切交给债权人或银行。"
+			}
+		]
+	}
+}

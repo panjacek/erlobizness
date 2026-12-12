@@ -12,11 +12,12 @@ How the backend, frontend and tests fit together. Implemented rules:
 | `src/erlobiznes/board.py` + `board_layout.json` | `Board` loads the 40-field layout (`pl` section): `__name__`, `type`, `country`, `price`, `rent[]`, `rent_multiplier[]`, chance color |
 | `src/erlobiznes/player.py` | `Player`: money/position/properties/in_jail; `walk()` (returns crossings of Start), `attempt_jail_escape()` (skip 2 turns), `pay()`/`receive()` (pay may go negative) |
 | `src/erlobiznes/cards.py` | Chance cards as action functions + `CardDeck.draw()`; red and blue decks |
-| `src/erlobiznes/lang_pl.py` | `MESSAGES` — Polish log templates used by the engine (backend messages are not i18n-switchable) |
+| `src/erlobiznes/lang_pl.py` + `lang_en/es/de/zh.py` | `MESSAGES` — backend log templates per language (same keys; PL canonical/default) |
+| `src/erlobiznes/i18n.py` | `SUPPORTED_LANGS`, `normalize_lang()` aliases (esp/ger/mandarin…), localized board/country display names |
 | `src/erlobiznes/game.py` | `ErloGame` engine: `play_turn`, field resolution (rent/buy/tax/chance/jail), trade state (`active_trade`, pending purchase, `active_auction`), `get_state()` |
 | `src/erlobiznes/web_app.py` | FastAPI app factory (`create_app`), game stored on `app.state.game` |
 | `src/erlobiznes/static/main.js` | UI: board render, dice/pawn animation, trade modals, log; consumes structured API data only |
-| `src/erlobiznes/static/lang/pl.json` | UI strings via `data-i18n` keys (frontend i18n) |
+| `src/erlobiznes/static/lang/{pl,en,es,de,zh}.json` | UI strings via `data-i18n` keys + `rules.sections` (frontend i18n; header switcher persists in localStorage, sends `X-Erlo-Lang`; backend resolves lang from that header / `?lang=` only (headerless requests keep current lang), `POST /lang` to switch) |
 
 ## Request flow: `POST /roll`
 
@@ -41,13 +42,21 @@ How the backend, frontend and tests fit together. Implemented rules:
              "active_trade": null, "current_player_idx": 1 },
   "moves": [{"roll": {"total": 5, "rolls": [[2, 3]]}, "start": 0, "end": 5}],
   "rolled_by": 0,
-  "roll": {"total": 5, "rolls": [[2, 3]]}
+  "roll": {"total": 5, "rolls": [[2, 3]]},
+  "popups": [
+    {"kind": "chance", "title": "Chance card title", "message": "Localized effect"},
+    {"kind": "info", "title": "Jail", "message": "Jo goes to jail!"}
+  ]
 }
 ```
 
-7. Frontend animates each entry of `moves[]` in order (~900 ms dice shake,
-   then 140 ms per field step). It reads positions/totals from the JSON —
+7. Frontend animates each entry of `moves[]` in order (~1.1 s 3D dice tumble:
+   CSS cube spins through faces, bounces, settles on the rolled value; the
+   total pops only after settling, then 140 ms per field step). It reads positions/totals from the JSON —
    it never parses the human-readable log strings (those are display-only).
+   Each popup in `popups[]` (drawn chance cards and jail notices) is shown as
+   an info popup; the roll button stays disabled until its OK button (or
+   backdrop) is clicked.
 8. Purchase decision flow: an unowned property sets `game.pending_purchase`.
    `/roll` refuses while a purchase is pending; the client shows buy/decline
    buttons that POST `/purchase/decide` with `{decision: "buy" | "decline"}`.
@@ -77,7 +86,11 @@ current player. Single uvicorn worker assumed; state is lost on restart
 | `POST /auction/pass` | `{player_idx}` | messages + state; advances turn if auction closes |
 | `POST /trade/offer` | `{proposer_idx, target_idx, property_name, price, action: "buy"\|"sell"}` | messages + state (with `active_trade` set); HTTP 400 if proposer ≠ current player; price must be positive int |
 | `POST /trade/respond` | `{responder_idx, response: "accept"\|"reject"\|"counter", new_price?}` | messages + state; accept swaps money+property after funds check, counter flips roles and keeps the offer alive on invalid input |
-| `POST /reset` | – | fresh game, `current_player_idx = 0` |
+| `POST /build` | `{player_idx, property_id, mode: "house"\|"hotel"}` | messages + state; proportional/full-group/max-3 rules enforced server-side |
+| `POST /sell-building` | `{player_idx, property_id}` | messages + state; half value, proportional teardown |
+| `POST /rent/claim` | `{player_idx (owner), claim: bool}` | messages + state; transfers or forfeits rent, advances turn (or keeps it for doubles / pending payment) |
+| `POST /game/end` | – | timed end by net worth; sets `game_over` + `winner` |
+| `POST /reset` | optional `{banker_idx, banker_is_player}` | fresh game, `current_player_idx = 0` |
 
 Every response carries `current_player_idx` inside `state`; the frontend
 treats it as authoritative.

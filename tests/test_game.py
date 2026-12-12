@@ -30,6 +30,9 @@ class TestErloGame:
         # Official rule (docs/eurobiznes_rules.md): second consecutive
         # double -> jail immediately, no move for that roll
         mocker.patch.object(game.dice, "roll", side_effect=[1, 1, 2, 2])
+        # First double lands on blue Szansa (idx 2): make the drawn card
+        # a no-op so the outcome does not depend on the shuffled 16-card deck.
+        mocker.patch.object(game.blue_deck, "draw", return_value="test card")
         res = game.play_turn(game.players[0])
         p = game.players[0]
         assert p.in_jail
@@ -37,6 +40,15 @@ class TestErloGame:
         assert len(game.last_moves) == 1
         assert game.last_roll == {"total": 4, "rolls": [[2, 2]]}
         assert any("drugi dublet" in m for m in res)
+        assert game.popups == [
+            {
+                "kind": "info",
+                "title": "Więzienie",
+                "message": MESSAGES["rolled_doubles_jail"].format(
+                    name=p.name, rolls="(2,2)"
+                ),
+            }
+        ]
 
     def test_double_grants_extra_move(self, mocker):
         game = ErloGame()
@@ -86,9 +98,18 @@ class TestErloGame:
 
         res = game.play_turn(p1)
 
+        # Official rule: rent is NOT automatic. Owner must claim it before
+        # the next roll; money moves only on claim.
+        assert game.pending_rent_claim is not None
+        assert game.pending_rent_claim["amount"] == expected_rent
+        assert p1.money == initial_p1_money
+        assert p2.money == initial_p2_money
+        assert any("Cały kraj w posiadaniu!" in m for m in res)
+
+        msgs = game.claim_rent(1, True)
+        assert any("pobiera czynsz" in m for m in msgs)
         assert p1.money == initial_p1_money - expected_rent
         assert p2.money == initial_p2_money + expected_rent
-        assert any("Cały kraj w posiadaniu!" in m for m in res)
 
     def test_jail_turns(self, mocker):
         game = ErloGame()
@@ -98,18 +119,18 @@ class TestErloGame:
         # Turn 1
         res1 = game.play_turn(p1)
         assert p1.in_jail
-        assert any("1/2 in jail" in m for m in res1)
+        assert any("1/2 w więzieniu" in m for m in res1)
 
         # Turn 2
         res2 = game.play_turn(p1)
         assert p1.in_jail
-        assert any("2/2 in jail" in m for m in res2)
+        assert any("2/2 w więzieniu" in m for m in res2)
 
         # Turn 3 - released, then rolls (1,2) deterministically
         mocker.patch.object(game.dice, "roll", side_effect=[1, 2])
         res3 = game.play_turn(p1)
         assert not p1.in_jail
-        assert any("Released" in m for m in res3)
+        assert any("Wypuszczony" in m for m in res3)
 
 
 class TestTrades:
@@ -787,6 +808,52 @@ class TestDeferredPayment:
         assert game.pending_payment["reason"] == "tax"
         assert p.money == 50  # not yet paid
 
+    def test_chance_charge_defers_for_mortgage_instead_of_bankrupt(self):
+        game = ErloGame()
+        p = game.players[0]
+        p.money = 50
+        p.properties.append(game.board.fields[39])  # Wieden, mortgage=400
+        card = next(
+            c
+            for c in game.red_deck.cards
+            if c.text == "Płacisz składkę ubezpieczeniową 200 $"
+        )
+        card.action(game, p)
+
+        assert game.pending_payment is not None
+        assert game.pending_payment["amount"] == 200
+        assert game.pending_payment["reason"] == "card"
+        assert p.money == 50
+        assert not p.bankrupt
+
+        # Without raising cash the payment cannot resolve yet.
+        msgs = game.resolve_pending_payment()
+        assert game.pending_payment is not None
+        assert any("nadal nie stać" in m for m in msgs)
+
+        game.handle_mortgage(0, game.board.fields[39]["id"])
+        game.resolve_pending_payment()
+        assert game.pending_payment is None
+        assert p.money == 50 + 400 - 200
+        assert not p.bankrupt
+
+    def test_chance_charge_bankrupts_when_nothing_to_mortgage(self):
+        game = ErloGame()
+        p = game.players[0]
+        p.money = 50
+        card = next(
+            c
+            for c in game.red_deck.cards
+            if c.text == "Płacisz składkę ubezpieczeniową 200 $"
+        )
+        card.action(game, p)
+
+        assert game.pending_payment is not None
+        msgs = game.resolve_pending_payment()
+        assert p.bankrupt
+        assert game.pending_payment is None
+        assert any("bankrutuje" in m for m in msgs)
+
     def test_resolve_payment_after_mortgage(self, mocker):
         game = ErloGame()
         p0, p1 = game.players
@@ -1215,9 +1282,10 @@ class TestPaymentBankruptcyExit:
         assert game.get_state()["winner"] == "Zed"
 
     def test_winner_is_richest_survivor_with_three_players(self):
-        # With 2 players `others` has one element, so max/min on the winner
-        # key never decides anything and a wrong direction hides. A third
-        # player exposes it: max(-money) picks the POOREST survivor.
+        # Official rule: game ends only when one player remains, so with
+        # three players one bankruptcy does not end the game. The winner
+        # is decided later (timed end by net worth): richest survivor.
+        # max(-money) would pick the POOREST survivor; this catches it.
         from erlobiznes.player import Player
 
         game = ErloGame()
@@ -1230,12 +1298,14 @@ class TestPaymentBankruptcyExit:
         game._resolve_field(p0, 4, 2)
 
         game.resolve_pending_payment()
-        assert game.game_over is True
+        assert game.game_over is False
+        assert p0.bankrupt is True
         assert p0.money == 0
+        game.finish_by_net_worth()
         assert game.get_state()["winner"] == "Ann"
 
     def test_winner_tie_break_is_alphabetically_first(self):
-        # min(-money, name) breaks ties to the alphabetically-first name.
+        # min(-net_worth, name) breaks ties to the alphabetically-first name.
         from erlobiznes.player import Player
 
         game = ErloGame()
@@ -1248,4 +1318,6 @@ class TestPaymentBankruptcyExit:
         game._resolve_field(p0, 4, 2)
 
         game.resolve_pending_payment()
+        assert p0.bankrupt is True
+        game.finish_by_net_worth()
         assert game.get_state()["winner"] == "Ann"

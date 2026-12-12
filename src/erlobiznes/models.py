@@ -29,3 +29,14 @@ class AuctionPass(BaseModel):
 class MortgageRequest(BaseModel):
     player_idx: int
     property_id: int
+
+
+class BuildRequest(BaseModel):
+    player_idx: int
+    property_id: int
+    mode: Literal["house", "hotel"] = "house"
+
+
+class RentClaimRequest(BaseModel):
+    player_idx: int
+    claim: bool

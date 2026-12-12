@@ -169,6 +169,13 @@ html[data-theme="retro"] {
 	padding: 0;
 }
 
+html {
+	/* Side-panel/UI text follows screen size a little: on 2K+ the fixed rem
+	   sizes read too small. rem bounds respect the user's default font size.
+	   Board typography has its own cqw scaling. */
+	font-size: clamp(1rem, 0.9vw, 1.25rem);
+}
+
 body {
 	font-family: var(--font-main);
 	background-color: var(--page-bg);
@@ -223,6 +230,7 @@ h1 {
 
 .btn {
 	padding: 0.75rem 1.5rem;
+	font-size: 0.95rem;
 	border-radius: 0.75rem;
 	font-family: inherit;
 	font-weight: 600;
@@ -322,7 +330,7 @@ h1 {
 }
 
 .player-name {
-	font-size: 1.1rem;
+	font-size: 1.15rem;
 	font-weight: 600;
 	margin-bottom: 0.25rem;
 }
@@ -343,7 +351,7 @@ h1 {
 }
 
 .log-container h3 {
-	font-size: 0.8rem;
+	font-size: 0.85rem;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
 	color: var(--text-muted);
@@ -354,7 +362,7 @@ h1 {
 	overflow-y: auto;
 	flex: 1;
 	margin-top: 1rem;
-	font-size: 0.85rem;
+	font-size: 0.9rem;
 	color: var(--text-muted);
 }
 
@@ -379,8 +387,10 @@ h1 {
 
 .board-container {
 	display: grid;
-	grid-template-columns: repeat(11, 1fr);
-	grid-template-rows: repeat(11, 1fr);
+	/* minmax(0, 1fr): cells stay square even when a label is long; the
+	   label font is fitted to the cell instead of widening the column. */
+	grid-template-columns: repeat(11, minmax(0, 1fr));
+	grid-template-rows: repeat(11, minmax(0, 1fr));
 	height: min(calc(100vh - 4rem), calc(100vw - 650px));
 	aspect-ratio: 1 / 1;
 	gap: 1px;
@@ -390,6 +400,8 @@ h1 {
 	box-shadow: var(--shadow-panel);
 	margin: 0 auto;
 	position: relative;
+	/* Field labels scale with the board (see .field font-size) */
+	container-type: inline-size;
 }
 
 @media (max-width: 900px) {
@@ -422,24 +434,154 @@ h1 {
 }
 
 .field {
+	--house-w: clamp(8px, 2.2cqw, 20px);
+	--house-h: calc(var(--house-w) * 0.98);
 	background: var(--field-bg);
 	color: var(--field-text);
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: center;
-	font-size: 0.55rem;
+	/* Label at top, pawn stands in the lower half of the field.
+	   Base size scales with the board; fitFieldLabels() (main.js) lowers it
+	   further per field so the longest word still fits the cell. */
+	justify-content: flex-start;
+	font-size: clamp(0.6rem, 1.4cqw, 1.4rem);
+	font-weight: 500;
 	text-transform: uppercase;
-	letter-spacing: 0.01em;
+	letter-spacing: 0.03em;
 	text-align: center;
-	padding: 2px;
+	padding: 4px 2px 2px;
 	position: relative;
+	overflow: hidden;
 	transition: background-color 0.2s ease;
 	border: 2px solid transparent;
 }
 
+/* Label fills the cell width. Never break mid-word: when the fitter bottoms
+   out, clip the overflow instead (full name is in the title attribute).
+   --pawn-reserve is the bottom strip owned by a pawn on occupied fields. */
+.field > span {
+	display: block;
+	max-width: 100%;
+	max-height: calc(100% - var(--pawn-reserve, 0px));
+	overflow: hidden;
+	overflow-wrap: normal;
+	word-break: normal;
+	line-height: 1.15;
+}
+
 .field:hover {
 	background: var(--field-hover-bg);
+}
+
+/* Short fields (narrow windows / mobile): shrink label so pawn + name fit.
+   Clip the label to the cell: on 30-40px cells a long name cannot wrap
+   gracefully, and spilling over the border looks broken. */
+.field.compact {
+	font-size: 0.45rem;
+	padding-top: 2px;
+}
+
+.field.compact > span {
+	max-height: calc(100% - var(--pawn-reserve, 0px));
+	overflow: hidden;
+	line-height: 1.1;
+}
+
+/* Buildings sit in the flex flow directly under the label, above a pawn. */
+.field.has-buildings > span {
+	max-height: calc(100% - var(--pawn-reserve, 0px) - var(--house-h) - 3px);
+}
+
+.field-buildings {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	gap: 1px;
+	height: var(--house-h);
+	margin-top: 1px;
+	flex: 0 0 auto;
+	pointer-events: none;
+	position: relative;
+	z-index: 60;
+}
+
+/* Hand-placed toy house: slightly tilted, uneven corners, glossy plastic
+   gradients and a soft drop shadow so it reads as a little plastic piece. */
+.toy-house {
+	--tilt: -3deg;
+	width: var(--house-w);
+	height: var(--house-h);
+	position: relative;
+	flex: 0 0 auto;
+	transform: rotate(var(--tilt));
+	transform-origin: 50% 100%;
+	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.toy-house:nth-child(2) {
+	--tilt: 4deg;
+}
+
+.toy-house:nth-child(3) {
+	--tilt: -5deg;
+}
+
+.toy-house:nth-child(4) {
+	--tilt: 6deg;
+}
+
+.toy-house::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: -5%;
+	width: 110%;
+	height: 50%;
+	clip-path: polygon(50% 0%, 100% 96%, 93% 100%, 7% 100%, 0% 96%);
+	background: linear-gradient(120deg, #ffdcc0 0%, #ef7a50 32%, #c7442c 62%, #942d21 100%);
+	transform: rotate(-2deg) skewX(-3deg);
+	transform-origin: 50% 100%;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.toy-house::after {
+	content: "";
+	position: absolute;
+	left: 6%;
+	right: 6%;
+	bottom: 0;
+	height: 64%;
+	border-radius: 18% 12% 8% 10% / 22% 16% 8% 10%;
+	background: linear-gradient(
+			90deg,
+			transparent 41%,
+			rgba(94, 53, 28, 0.95) 42% 58%,
+			transparent 59%
+		)
+		center bottom / 100% 68% no-repeat,
+		linear-gradient(105deg, #fff6de 0%, #f7dda7 48%, #d6a960 100%);
+	box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.7), inset 1px 0 0 rgba(255, 255, 255, 0.35),
+		inset 0 -1px 0 rgba(92, 55, 22, 0.4), 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+.toy-house.hotel {
+	--house-w: clamp(11px, 2.8cqw, 26px);
+}
+
+.toy-house.hotel::before {
+	background: linear-gradient(120deg, #fff2c9 0%, #f2b24b 30%, #d9782c 68%, #a6461e 100%);
+}
+
+.toy-house.hotel::after {
+	background: linear-gradient(
+			90deg,
+			transparent 38%,
+			rgba(94, 53, 28, 0.95) 39% 61%,
+			transparent 62%
+		)
+		center bottom / 100% 62% no-repeat,
+		linear-gradient(105deg, #fff8e4 0%, #f8e2b0 48%, #d9ae68 100%);
 }
 
 .field.owned-p0 {
@@ -528,50 +670,296 @@ h1 {
 	background: var(--parking-bg);
 }
 
+/* Player pawn: CSS-drawn piece (head/body/base + ground shadow), not a dot.
+   Outer .player-marker is placed in its field by JS (bottom center, --slot-x
+   when players share a field); FLIP transform during movement goes on the
+   outer element, hop/bob keyframes on inner .pawn, so they never fight.
+   --pawn-scale is set by updateMarkers from the field height, so on short
+   fields the piece shrinks to fit the cell instead of overflowing it.
+   All part sizes use --u (1 design px * --pawn-scale). */
 .player-marker {
-	width: 16px;
-	height: 16px;
-	border-radius: 50%;
+	--pawn-color: var(--p0);
+	--slot-x: 0px;
+	--pawn-scale: 1;
+	--u: calc(var(--pawn-scale) * 1px);
+	width: calc(28 * var(--u));
+	height: calc(33 * var(--u));
 	position: absolute;
+	bottom: calc(3 * var(--u));
+	left: calc(50% + var(--slot-x));
+	margin-left: calc(-14 * var(--u));
 	z-index: 100;
-	/* Matches STEP_MS in animateMovement so the marker settles between steps */
-	transition: all 0.14s ease-out;
-	border: 2px solid var(--corner-text);
-	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 	pointer-events: none;
 }
 
-.player-marker.active-p {
-	animation: marker-pulse 1.5s ease-in-out infinite;
-	z-index: 101;
+.player-marker.player-1 {
+	--pawn-color: var(--p1);
 }
 
-@keyframes marker-pulse {
+.player-marker.active-p {
+	z-index: 102;
+}
+
+.player-marker.moving {
+	z-index: 103;
+}
+
+.pawn-shadow {
+	position: absolute;
+	left: calc(3 * var(--u));
+	right: calc(3 * var(--u));
+	bottom: 0;
+	height: calc(6 * var(--u));
+	border-radius: 50%;
+	background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45), transparent 70%);
+}
+
+.pawn {
+	position: absolute;
+	inset: 0;
+	transform-origin: 50% 100%;
+}
+
+.pawn-head,
+.pawn-body,
+.pawn-base {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	display: block;
+}
+
+.pawn-head {
+	top: 0;
+	width: calc(11 * var(--u));
+	height: calc(11 * var(--u));
+	border-radius: 50%;
+	border: calc(1.5 * var(--u)) solid var(--corner-text);
+	background: radial-gradient(
+		circle at 35% 30%,
+		color-mix(in srgb, var(--pawn-color) 55%, white),
+		var(--pawn-color) 62%,
+		color-mix(in srgb, var(--pawn-color) 65%, black)
+	);
+	z-index: 2;
+}
+
+/* Player 1 wears a flat-top hat with a brim: shape differs, not only color */
+.player-1 .pawn-head {
+	width: calc(12 * var(--u));
+	height: calc(9 * var(--u));
+	border-radius: calc(3 * var(--u)) calc(3 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
+	background: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--pawn-color) 55%, white),
+		var(--pawn-color) 65%,
+		color-mix(in srgb, var(--pawn-color) 65%, black)
+	);
+}
+
+.player-1 .pawn-head::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	bottom: calc(-3 * var(--u));
+	transform: translateX(-50%);
+	width: calc(17 * var(--u));
+	height: calc(4 * var(--u));
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--pawn-color) 65%, black);
+}
+
+.pawn-body {
+	bottom: calc(6 * var(--u));
+	width: calc(15 * var(--u));
+	height: calc(16 * var(--u));
+	background: linear-gradient(
+		90deg,
+		color-mix(in srgb, var(--pawn-color) 65%, black),
+		var(--pawn-color) 45%,
+		color-mix(in srgb, var(--pawn-color) 60%, white)
+	);
+	clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+	z-index: 1;
+}
+
+.player-1 .pawn-body {
+	width: calc(14 * var(--u));
+	clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
+}
+
+.pawn-base {
+	bottom: 0;
+	width: calc(24 * var(--u));
+	height: calc(7 * var(--u));
+	border-radius: calc(3.5 * var(--u));
+	border: calc(1 * var(--u)) solid color-mix(in srgb, var(--pawn-color) 60%, black);
+	background: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--pawn-color) 80%, white),
+		color-mix(in srgb, var(--pawn-color) 65%, black)
+	);
+}
+
+.pawn-number {
+	position: absolute;
+	left: 50%;
+	bottom: calc(9 * var(--u));
+	transform: translateX(-50%);
+	width: calc(11 * var(--u));
+	height: calc(11 * var(--u));
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.35);
+	color: var(--corner-text);
+	font-size: calc(8 * var(--u));
+	font-weight: 800;
+	line-height: calc(11 * var(--u));
+	text-align: center;
+	z-index: 3;
+}
+
+/* On short fields the number ball would be unreadable; keep the silhouette */
+.player-marker.pawn-small .pawn-number {
+	display: none;
+}
+
+.player-marker:not(.active-p) .pawn {
+	filter: saturate(0.8) brightness(0.92);
+}
+
+.player-marker.active-p .pawn {
+	animation: pawn-bob 1.6s ease-in-out infinite;
+}
+
+.player-marker.active-p .pawn-shadow {
+	animation: pawn-shadow-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pawn-bob {
 	0%,
 	100% {
-		transform: scale(1);
+		transform: translateY(0);
 	}
 
 	50% {
-		transform: scale(1.3);
+		transform: translateY(calc(-3 * var(--u)));
 	}
 }
 
-.player-0 {
-	background-color: var(--p0);
+@keyframes pawn-shadow-pulse {
+	0%,
+	100% {
+		transform: scaleX(1);
+		opacity: 0.9;
+	}
+
+	50% {
+		transform: scaleX(0.78);
+		opacity: 0.6;
+	}
 }
 
-.player-1 {
-	background-color: var(--p1);
+.player-marker.in-jail .pawn {
+	animation: none;
+	filter: grayscale(0.5) brightness(0.75);
+}
+
+/* Per-step hop while walking: arc + lean toward travel direction
+   (--lean-x set by animateMovement), ground shadow shrinks under the pawn */
+.player-marker.hopping .pawn {
+	animation: pawn-hop 0.24s ease-out both;
+}
+
+.player-marker.hopping .pawn-shadow {
+	animation: pawn-shadow-hop 0.24s ease-out both;
+}
+
+@keyframes pawn-hop {
+	0% {
+		transform: translate(0, 0) rotate(0deg);
+	}
+
+	45% {
+		transform: translate(calc(var(--lean-x, 0) * 4 * var(--u)), calc(-11 * var(--u)))
+			rotate(calc(var(--lean-x, 0) * 8deg));
+	}
+
+	100% {
+		transform: translate(calc(var(--lean-x, 0) * 7 * var(--u)), 0) rotate(0deg);
+	}
+}
+
+@keyframes pawn-shadow-hop {
+	0% {
+		transform: scaleX(1);
+		opacity: 0.9;
+	}
+
+	45% {
+		transform: scaleX(0.6);
+		opacity: 0.5;
+	}
+
+	100% {
+		transform: scaleX(1);
+		opacity: 0.9;
+	}
+}
+
+/* One-off settle squash when the walk ends, pop when a pawn first appears */
+.player-marker.just-landed .pawn {
+	animation: pawn-land 0.3s ease-out;
+}
+
+@keyframes pawn-land {
+	0% {
+		transform: scale(1, 1);
+	}
+
+	35% {
+		transform: scale(1.2, 0.76);
+	}
+
+	65% {
+		transform: scale(0.92, 1.1);
+	}
+
+	100% {
+		transform: scale(1, 1);
+	}
+}
+
+.player-marker.spawn .pawn {
+	animation: pawn-spawn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pawn-spawn {
+	0% {
+		transform: scale(0);
+	}
+
+	70% {
+		transform: scale(1.15);
+	}
+
+	100% {
+		transform: scale(1);
+	}
 }
 
 .player-color-indicator {
-	width: 12px;
-	height: 12px;
+	width: 20px;
+	height: 20px;
 	border-radius: 50%;
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	margin-right: 8px;
-	border: 1px solid var(--surface-border);
+	border: 1.5px solid var(--corner-text);
+	color: var(--corner-text);
+	font-size: 0.65rem;
+	font-weight: 800;
+	vertical-align: -5px;
 }
 
 .player-0-bg {
@@ -587,7 +975,7 @@ h1 {
 	display: inline-block;
 	padding: 2px 8px;
 	border-radius: 4px;
-	font-size: 0.7rem;
+	font-size: 0.78rem;
 	margin: 2px;
 	background: var(--surface-hover);
 	color: var(--text-main);
@@ -694,50 +1082,167 @@ h1 {
 }
 
 .dice-visual {
+	--die-size: 64px;
 	display: flex;
 	justify-content: center;
-	gap: 1.5rem;
-	margin-bottom: 2rem;
-	perspective: 1000px;
+	gap: 1.75rem;
+	margin-bottom: 1.25rem;
 }
 
-.dice-visual.rolling {
-	animation: dice-shake 0.9s ease both;
+/* Outer layer: throw trajectory (arc, bounces, settle). Per-die values
+   (--roll-dur/--roll-delay/--land-x) are set inline by renderDiceVisual. */
+.die-roll {
+	position: relative;
+	width: var(--die-size);
+	height: calc(var(--die-size) + 14px);
+	animation: dice-throw var(--roll-dur, 1100ms) var(--roll-delay, 0ms) both;
 }
 
-@keyframes dice-shake {
-	0%,
-	100% {
-		transform: translateX(0) rotate(0deg);
+@keyframes dice-throw {
+	0% {
+		transform: translate(calc(var(--land-x, 0px) - 34px), -54px) rotate(-12deg);
+		opacity: 0;
+		animation-timing-function: cubic-bezier(0.17, 0.67, 0.35, 1);
 	}
 
-	15% {
-		transform: translateX(-10px) rotate(-4deg);
+	16% {
+		transform: translate(calc(var(--land-x, 0px) - 14px), -70px) rotate(-4deg);
+		opacity: 1;
+		animation-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
 	}
 
-	30% {
-		transform: translateX(10px) rotate(4deg);
+	38% {
+		transform: translate(calc(var(--land-x, 0px) - 2px), 0) rotate(3deg);
+		animation-timing-function: cubic-bezier(0.17, 0.67, 0.35, 1);
 	}
 
-	45% {
-		transform: translateX(-7px) rotate(-3deg);
+	54% {
+		transform: translate(var(--land-x, 0px), -36px) rotate(-2deg);
+		animation-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
 	}
 
-	60% {
-		transform: translateX(7px) rotate(3deg);
+	68% {
+		transform: translate(var(--land-x, 0px), 0) rotate(1deg);
+		animation-timing-function: cubic-bezier(0.17, 0.67, 0.35, 1);
 	}
 
 	80% {
-		transform: translateX(-3px) rotate(-1deg);
+		transform: translate(var(--land-x, 0px), -12px) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+	}
+
+	90% {
+		transform: translate(var(--land-x, 0px), 0) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.17, 0.67, 0.35, 1);
+	}
+
+	95% {
+		transform: translate(var(--land-x, 0px), -4px) rotate(0deg);
+		animation-timing-function: ease-out;
+	}
+
+	100% {
+		transform: translate(var(--land-x, 0px), 0) rotate(0deg);
 	}
 }
 
+/* Ground shadow: shrinks/fades as the die rises, sharpens on contact.
+   Keyframe percentages mirror dice-throw so both stay in sync. */
+.die-shadow {
+	position: absolute;
+	left: 4%;
+	right: 4%;
+	bottom: 0;
+	height: 12px;
+	border-radius: 50%;
+	background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42), transparent 70%);
+	animation: dice-shadow var(--roll-dur, 1100ms) var(--roll-delay, 0ms) both;
+}
+
+@keyframes dice-shadow {
+	0% {
+		transform: scale(0.7);
+		opacity: 0.45;
+	}
+
+	16% {
+		transform: scale(0.55);
+		opacity: 0.3;
+	}
+
+	38% {
+		transform: scale(1.05);
+		opacity: 0.95;
+	}
+
+	54% {
+		transform: scale(0.75);
+		opacity: 0.5;
+	}
+
+	68% {
+		transform: scale(1);
+		opacity: 0.9;
+	}
+
+	80% {
+		transform: scale(0.85);
+		opacity: 0.65;
+	}
+
+	90%,
+	100% {
+		transform: scale(1);
+		opacity: 0.9;
+	}
+}
+
+/* Perspective holder for one die cube */
 .die {
-	width: 64px;
-	height: 64px;
-	background: var(--die-face);
-	border-radius: 12px;
+	width: var(--die-size);
+	height: var(--die-size);
+	perspective: 520px;
+}
+
+/* Inner layer: cube spin. --face-x/--face-y is the resting orientation
+   (also what shows with animations disabled); --to-x/--to-y add whole
+   turns so the tumble decelerates onto exactly that orientation. */
+.die-cube {
+	width: 100%;
+	height: 100%;
 	position: relative;
+	transform-style: preserve-3d;
+	transform: rotateX(var(--face-x, 0deg)) rotateY(var(--face-y, 0deg));
+	animation: dice-spin var(--roll-dur, 1100ms) var(--roll-delay, 0ms)
+		cubic-bezier(0.16, 0.62, 0.24, 1) both;
+	will-change: transform;
+}
+
+@keyframes dice-spin {
+	0% {
+		transform: rotateX(0deg) rotateY(0deg);
+	}
+
+	62% {
+		transform: rotateX(calc(var(--to-x, 0deg) * 0.78)) rotateY(calc(var(--to-y, 0deg) * 0.78));
+	}
+
+	82% {
+		transform: rotateX(calc(var(--to-x, 0deg) - 9deg)) rotateY(calc(var(--to-y, 0deg) + 7deg));
+	}
+
+	92% {
+		transform: rotateX(calc(var(--to-x, 0deg) + 4deg)) rotateY(calc(var(--to-y, 0deg) - 3deg));
+	}
+
+	100% {
+		transform: rotateX(var(--to-x, 0deg)) rotateY(var(--to-y, 0deg));
+	}
+}
+
+.face {
+	position: absolute;
+	inset: 0;
 	display: grid;
 	grid-template-areas:
 		"tl . tr"
@@ -745,68 +1250,51 @@ h1 {
 		"bl . br";
 	grid-template-columns: repeat(3, 1fr);
 	grid-template-rows: repeat(3, 1fr);
-	padding: 12px;
-	box-shadow: var(--btn-shadow);
-	animation: die-tumble 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	padding: calc(var(--die-size) * 0.18);
+	border-radius: calc(var(--die-size) * 0.18);
+	background: var(--die-face);
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), inset 0 -4px 8px rgba(0, 0, 0, 0.08);
+	backface-visibility: hidden;
 }
 
-/* Simulated side thickness */
-.die::before {
-	content: "";
-	position: absolute;
-	right: -4px;
-	top: 4px;
-	bottom: 4px;
-	width: 8px;
-	background: var(--die-side);
-	border-radius: 0 8px 8px 0;
-	z-index: -1;
-	transform: skewY(-15deg);
+/* Cube placement, opposites sum to 7. Side/back/bottom faces tinted
+   slightly darker so the cube reads as solid while tumbling. */
+.face-1 {
+	transform: rotateY(0deg) translateZ(calc(var(--die-size) / 2));
 }
 
-/* Simulated bottom thickness */
-.die::after {
-	content: "";
-	position: absolute;
-	bottom: -6px;
-	left: 4px;
-	right: 4px;
-	height: 10px;
-	background: var(--die-bottom);
-	border-radius: 0 0 8px 8px;
-	z-index: -1;
-	transform: skewX(-15deg);
+.face-3 {
+	background: color-mix(in srgb, var(--die-face) 92%, var(--die-bottom));
+	transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2));
 }
 
-/* Individual delays for natural feel */
-.die:nth-child(2) {
-	animation-delay: 0.1s;
+.face-6 {
+	background: color-mix(in srgb, var(--die-face) 88%, var(--die-bottom));
+	transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2));
 }
 
-.die:nth-child(3) {
-	animation-delay: 0.2s;
+.face-4 {
+	background: color-mix(in srgb, var(--die-face) 92%, var(--die-bottom));
+	transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2));
 }
 
-.die:nth-child(4) {
-	animation-delay: 0.3s;
+.face-2 {
+	transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2));
 }
 
-@keyframes die-tumble {
-	0% {
-		transform: translateY(-60px) rotate(-180deg) scale(0.4);
-		opacity: 0;
-	}
-
-	100% {
-		transform: translateY(0) rotate(0deg) scale(1);
-		opacity: 1;
-	}
+.face-5 {
+	background: color-mix(in srgb, var(--die-face) 88%, var(--die-bottom));
+	transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2));
 }
 
-.die .dot {
-	width: 10px;
-	height: 10px;
-	background: var(--die-dot);
+.face .dot {
+	width: calc(var(--die-size) * 0.17);
+	height: calc(var(--die-size) * 0.17);
+	background: radial-gradient(
+		circle at 35% 30%,
+		color-mix(in srgb, var(--die-dot) 55%, var(--die-face)),
+		var(--die-dot) 65%
+	);
 	border-radius: 50%;
 	align-self: center;
 	justify-self: center;
@@ -814,101 +1302,131 @@ h1 {
 }
 
 /* Dots mapping to areas */
-.die .dot-1 {
+.face .dot-1 {
 	grid-area: tl;
 }
 
-.die .dot-2 {
+.face .dot-2 {
 	grid-area: tr;
 }
 
-.die .dot-3 {
+.face .dot-3 {
 	grid-area: ml;
 }
 
-.die .dot-4 {
+.face .dot-4 {
 	grid-area: c;
 }
 
-.die .dot-5 {
+.face .dot-5 {
 	grid-area: mr;
 }
 
-.die .dot-6 {
+.face .dot-6 {
 	grid-area: bl;
 }
 
-.die .dot-7 {
+.face .dot-7 {
 	grid-area: br;
 }
 
 /* Standard Dice Patterns */
-.die-1 .dot-4 {
+.face-1 .dot-4 {
 	display: block;
 }
 
 /* 1: Center */
-.die-2 .dot-1,
-.die-2 .dot-7 {
+.face-2 .dot-1,
+.face-2 .dot-7 {
 	display: block;
 }
 
 /* 2: TL, BR */
-.die-3 .dot-1,
-.die-3 .dot-4,
-.die-3 .dot-7 {
+.face-3 .dot-1,
+.face-3 .dot-4,
+.face-3 .dot-7 {
 	display: block;
 }
 
 /* 3: TL, C, BR */
-.die-4 .dot-1,
-.die-4 .dot-2,
-.die-4 .dot-6,
-.die-4 .dot-7 {
+.face-4 .dot-1,
+.face-4 .dot-2,
+.face-4 .dot-6,
+.face-4 .dot-7 {
 	display: block;
 }
 
 /* 4: TL, TR, BL, BR */
-.die-5 .dot-1,
-.die-5 .dot-2,
-.die-5 .dot-4,
-.die-5 .dot-6,
-.die-5 .dot-7 {
+.face-5 .dot-1,
+.face-5 .dot-2,
+.face-5 .dot-4,
+.face-5 .dot-6,
+.face-5 .dot-7 {
 	display: block;
 }
 
 /* 5: TL, TR, C, BL, BR */
-.die-6 .dot-1,
-.die-6 .dot-2,
-.die-6 .dot-3,
-.die-6 .dot-5,
-.die-6 .dot-6,
-.die-6 .dot-7 {
+.face-6 .dot-1,
+.face-6 .dot-2,
+.face-6 .dot-3,
+.face-6 .dot-5,
+.face-6 .dot-6,
+.face-6 .dot-7 {
 	display: block;
 }
 
 /* 6: Left and Right cols */
 
+/* Hidden while dice fly; rollDice adds .pop once they settle */
 .dice-total {
 	font-size: 2rem;
 	font-weight: 800;
 	color: var(--accent);
+	opacity: 0;
+	transform: scale(0.6);
 }
 
 .dice-total.pop {
-	animation: total-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-	animation-delay: 0.6s;
+	animation: total-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @keyframes total-pop {
 	0% {
-		transform: scale(0);
+		transform: scale(0.5);
 		opacity: 0;
+	}
+
+	70% {
+		transform: scale(1.12);
+		opacity: 1;
 	}
 
 	100% {
 		transform: scale(1);
 		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.die-roll,
+	.die-cube,
+	.die-shadow,
+	.dice-total.pop,
+	.player-marker .pawn,
+	.player-marker.active-p .pawn,
+	.player-marker.hopping .pawn,
+	.player-marker.just-landed .pawn,
+	.player-marker.spawn .pawn,
+	.player-marker .pawn-shadow,
+	.player-marker.active-p .pawn-shadow,
+	.player-marker.hopping .pawn-shadow,
+	.field.landed {
+		animation: none;
+	}
+
+	.dice-total {
+		opacity: 1;
+		transform: none;
 	}
 }
 
@@ -932,23 +1450,19 @@ h1 {
 	}
 }
 
+/* Ring flash on the field the pawn steps onto (no scaling of field/pawn) */
 @keyframes land-pulse {
 	0% {
-		transform: scale(1);
-	}
-
-	50% {
-		transform: scale(1.15);
-		filter: brightness(1.2);
+		box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 14px var(--accent-tint);
 	}
 
 	100% {
-		transform: scale(1);
+		box-shadow: inset 0 0 0 0 transparent;
 	}
 }
 
 .field.landed {
-	animation: land-pulse 0.4s ease-out;
+	animation: land-pulse 0.35s ease-out;
 }
 
 .bottom-actions {
@@ -1014,6 +1528,46 @@ h1 {
 	cursor: pointer;
 }
 
+#info-modal .info-content {
+	max-width: 440px;
+	text-align: center;
+	border-top: 4px solid var(--chance-bg);
+}
+
+.info-kicker {
+	display: inline-block;
+	margin-bottom: 0.65rem;
+	padding: 0.25rem 0.7rem;
+	border-radius: 999px;
+	background: var(--chance-bg);
+	color: var(--corner-text);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.info-kicker:empty {
+	display: none;
+}
+
+#info-modal-title {
+	margin-bottom: 0.6rem;
+	font-size: 1.25rem;
+}
+
+#info-modal-text {
+	line-height: 1.45;
+}
+
+#info-modal .modal-actions {
+	justify-content: center;
+}
+
+#info-modal .modal-actions button {
+	flex: 0 1 160px;
+}
+
 #trade-counter-section {
 	margin-top: 10px;
 }
@@ -1021,4 +1575,33 @@ h1 {
 #trade-btn-send-counter {
 	width: 100%;
 	margin-top: 10px;
+}
+
+.rules-open-btn {
+	padding: 0.4rem 0.8rem;
+	font-size: 0.85rem;
+}
+
+.rules-content {
+	max-width: 640px;
+	margin: 5% auto;
+	max-height: 88vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.rules-body {
+	overflow-y: auto;
+	margin-top: 0.5rem;
+	font-size: 0.9rem;
+	line-height: 1.45;
+}
+
+.rules-body section {
+	margin-bottom: 0.9rem;
+}
+
+.rules-body h4 {
+	margin-bottom: 0.2rem;
+	color: var(--accent);
 }

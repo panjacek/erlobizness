@@ -1,0 +1,124 @@
+{
+	"game_reset": "Das Spiel wurde zurückgesetzt.",
+	"game_over": "Spiel vorbei! Setze zurück, um erneut zu spielen.",
+	"game_over_winner": "Spiel vorbei! Gewinner: {name}",
+	"brak": "keine",
+	"in_jail": "(Im Gefängnis)",
+	"network_error": "Verbindungsfehler.",
+	"page_title": "ErloBiznes - Geschäftsabenteuer",
+	"net_worth": "Vermögen: {value} $",
+	"bankrupt_suffix": "(bankrott)",
+	"mortgage_btn": "Verpfänden",
+	"no_mortgageable": "Kein Grundstück zum Verpfänden.",
+	"build_house": "Haus bauen",
+	"build_hotel": "Hotel bauen",
+	"sell_building": "Gebäude verkaufen",
+	"auction_error": "Auktionsfehler",
+	"trade_error": "Handelsfehler",
+	"mortgage_confirm": "{name} verpfänden?",
+	"unmortgage_confirm": "Verpfändung von {name} einlösen?",
+	"rent_claim_text": "{owner} kann {amount}$ Miete von {payer} fordern ({field})",
+	"payment_rent_text": "{name} — Miete {amount}$",
+	"payment_tax_text": "{name} — Steuer {amount}$",
+	"payment_card_text": "{name} — Chance-Karte {amount}$",
+	"titles": {
+		"ErloBiznes": "ErloBiznes",
+		"Dziennik zdarzeń": "Ereignisprotokoll",
+		"Wynik rzutu": "Würfelergebnis",
+		"Rzuć kośćmi": "Würfeln",
+		"Resetuj grę": "Spiel zurücksetzen",
+		"Handluj": "Handeln",
+		"Szansa": "Chance",
+		"Info": "Info",
+		"OK": "OK",
+		"Zaproponuj Handel": "Handel vorschlagen",
+		"Gracz:": "Spieler:",
+		"Akcja:": "Aktion:",
+		"Chcę kupić (od niego)": "Ich kaufe (von ihm)",
+		"Chcę sprzedać (jemu)": "Ich verkaufe (an ihn)",
+		"Nieruchomość:": "Grundstück:",
+		"Cena ($):": "Preis ($):",
+		"Wyślij": "Senden",
+		"Anuluj": "Abbrechen",
+		"Oferta Handlowa": "Handelsangebot",
+		"Nowa cena ($):": "Neuer Preis ($):",
+		"Akceptuj": "Annehmen",
+		"Odrzuć": "Ablehnen",
+		"Kontroferta": "Gegenangebot",
+		"Wyślij Kontrofertę": "Gegenangebot senden",
+		"Akty Własności:": "Grundurkunden:",
+		"Decyzja o zakupie": "Kaufentscheidung",
+		"Kup": "Kaufen",
+		"Pomiń": "Auslassen",
+		"Koniec Gry": "Spielende",
+		"Licytacja": "Auktion",
+		"Obecna oferta:": "Aktuelles Gebot:",
+		"Twoja oferta ($):": "Dein Gebot ($):",
+		"Licytuj": "Bieten",
+		"Pass": "Passen",
+		"Motyw": "Motiv",
+		"Klasyczny papier": "Klassisches Papier",
+		"Ciemny": "Dunkel",
+		"Jasny minimal": "Hell minimal",
+		"Retro CRT": "Retro CRT",
+		"Język": "Sprache",
+		"Zabudowa": "Bebauung",
+		"Koniec gry (majątek)": "Spiel beenden (Vermögen)",
+		"Zastaw nieruchomość, aby uzyskać środki:": "Verpfände ein Grundstück für Mittel:",
+		"Kup teraz": "Jetzt kaufen",
+		"Nie stać cię na płatność": "Zahlung nicht leistbar",
+		"Zapłać": "Zahlen",
+		"Upomnienie się o czynsz": "Mietforderung",
+		"Pobierz czynsz": "Miete kassieren",
+		"Rezygnuję": "Verzichten",
+		"Jak grać?": "Wie spielen?",
+		"Sprzedaj budynki, aby uzyskać środki:": "Verkaufe Gebäude, um Geld zu beschaffen:"
+	},
+	"trade": {
+		"wants_to_buy": "{proposer} möchte {property} von dir für {price}$ kaufen. Was machst du, {target}?",
+		"wants_to_sell": "{proposer} möchte dir {property} für {price}$ verkaufen. Was machst du, {target}?",
+		"invalid_data": "Ungültige Handelsdaten!"
+	},
+	"rules": {
+		"title": "Spielregeln — Schnellstart",
+		"close": "Schließen",
+		"sections": [
+			{
+				"h": "Ziel",
+				"b": "Sei der reichste Spieler. Du gewinnst, wenn alle Gegner bankrott gehen, oder mit dem höchsten Vermögen (Bargeld + Grundstücke + Gebäude) beim Zeitende. Startkapital: 3000 $."
+			},
+			{
+				"h": "Dein Zug",
+				"b": "Klicke auf „Würfeln“. Du ziehst um die Summe beider Würfel. Pasch gibt einen Extra-Wurf, aber ein zweiter Pasch in Folge schickt dich ins Gefängnis. Start passieren gibt 400 $. Spieler wechseln sich an einem Bildschirm ab."
+			},
+			{
+				"h": "Kaufen und Auktionen",
+				"b": "Landest du auf einem freien Feld, kannst du es zum Brettpreis kaufen. Kaufen abgelehnt (oder nicht leistbar), geht das Feld für beide in die Auktion, ab dem halben Preis; biete reihum oder passe."
+			},
+			{
+				"h": "Miete und ganze Länder",
+				"b": "Landest du auf fremdem Grundstück, muss der Eigentümer vor dem nächsten Wurf Miete fordern: „Miete kassieren“ oder „Verzichten“. Alle unbebauten Städte eines Landes zu besitzen verdoppelt die Miete."
+			},
+			{
+				"h": "Bahn und Versorgung",
+				"b": "Bahnen zahlen 50/100/200/400 $, je nachdem wie viele der Eigentümer hat. Versorgung (Kraftwerk, Wasserwerk): Würfelsumme × 8 (eines) oder × 20 (beide)."
+			},
+			{
+				"h": "Chance und Steuer",
+				"b": "Chance zieht eine Karte (rot oder blau): Bewegung, Geld, Gefängnis oder Freikarte. Steuerfelder kosten fest (z. B. 200 $)."
+			},
+			{
+				"h": "Gefängnis",
+				"b": "Ins Gefängnis: „Ins Gefängnis“-Feld, Chance-Karte oder zweiter Pasch in Folge. Du setzt 2 Runden aus und kommst in der dritten frei (oder nutzt die Freikarte). Im Gefängnis kein Kaufen, Handeln, Bauen oder Miete. Aufs Gefängnisfeld zu landen ist nur ein Besuch."
+			},
+			{
+				"h": "Häuser und Hotels",
+				"b": "Mit allen Städten eines Landes baust du Häuser (max. 4 pro Stadt), dann ein Hotel. Baue gleichmäßig: max. 3 Gebäude pro Zug, nur 1 pro Stadt. Verkauf gibt den halben Preis. Nicht auf verpfändeten Gruppen bauen."
+			},
+			{
+				"h": "Handel, Verpfändung, Miete",
+				"b": "Handel: „Handeln“, Spieler, Aktion, Grundstück und Preis wählen; Gegner nimmt an, lehnt ab oder kontert. Verpfändung: eigenen Grundstücks-Chip klicken für Bankgeld; Auslösen kostet +10%. Zahlung nicht leistbar? Verpfände oder verkaufe Gebäude, sonst Bankrott und alles an Gläubiger oder Bank."
+			}
+		]
+	}
+}

@@ -14,6 +14,9 @@ def isolated_save_path(tmp_path, monkeypatch):
 
     path = tmp_path / "erlo_save.json"
     monkeypatch.setattr(web_app, "SAVE_PATH", str(path))
+    # Language persists on the shared app (and in saves); pin it so message
+    # assertions stay in the default Polish regardless of ambient state.
+    web_app.app.state.game.set_lang("pl")
     return path
 
 
