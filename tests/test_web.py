@@ -205,6 +205,50 @@ class TestPersistenceWeb:
 
         client.post("/reset")
 
+    def test_trade_blocked_after_game_over(self, monkeypatch):
+        # A post-game trade would mutate final balances while `winner` is
+        # already pinned, so the end screen could show a winner whose money
+        # no longer matches the scoreboard.
+        monkeypatch.delenv("ERLO_ALLOW_INJECTION", raising=False)
+        monkeypatch.setenv("ERLO_ALLOW_INJECTION", "1")
+
+        client.post("/reset")
+        payload_state = app.state.game.save()
+        payload_state["game_over"] = True
+        payload_state["players"][0]["money"] = 500
+        payload_state["players"][1]["money"] = 100
+        payload_state["current_player_idx"] = 0
+        assert (
+            client.post("/debug/state", json={"state": payload_state}).status_code
+            == 200
+        )
+
+        before = client.get("/state").json()
+        offer = client.post(
+            "/trade/offer",
+            json={
+                "proposer_idx": 0,
+                "target_idx": 1,
+                "property_name": "Saloniki",
+                "price": 1,
+                "action": "sell",
+            },
+        )
+        assert offer.status_code == 200
+        assert offer.json()["messages"] == []
+        after_offer = client.get("/state").json()
+        assert after_offer["players"][0]["money"] == before["players"][0]["money"]
+
+        respond = client.post(
+            "/trade/respond", json={"responder_idx": 1, "response": "accept"}
+        )
+        assert respond.status_code == 200
+        assert respond.json()["messages"] == []
+        after_respond = client.get("/state").json()
+        assert after_respond["players"][1]["money"] == before["players"][1]["money"]
+
+        client.post("/reset")
+
 
 class TestAuctionWeb:
     def test_roll_blocked_during_auction(self, mocker):
@@ -275,6 +319,25 @@ class TestAuctionWeb:
         assert any("Pole pozostaje własnością banku" in m for m in data["messages"])
         assert data["state"]["active_auction"] is None
         assert data["state"]["current_player_idx"] == 1
+
+        client.post("/reset")
+
+    def test_auction_pass_with_no_auction_does_not_500(self):
+        # Regression: with no auction open, original_player was None and the
+        # endpoint computed (None + 1) -> TypeError -> HTTP 500. Reachable by
+        # double-clicking the pass button.
+        client.post("/reset")
+
+        response = client.post("/auction/pass", json={"player_idx": 0})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["state"]["active_auction"] is None
+        assert data["state"]["current_player_idx"] == 0
+
+        # Second click, same state: still no crash, turn still unmoved.
+        response = client.post("/auction/pass", json={"player_idx": 0})
+        assert response.status_code == 200
+        assert response.json()["state"]["current_player_idx"] == 0
 
         client.post("/reset")
 
