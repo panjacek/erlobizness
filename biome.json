@@ -1,18 +1,16 @@
 {
-	"$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
-	"organizeImports": {
-		"enabled": true
-	},
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"assist": { "actions": { "source": { "organizeImports": "on" } } },
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true,
+			"preset": "recommended",
 			"style": {
-				"noVar": "off",
 				"useConst": "off"
 			},
 			"suspicious": {
-				"noDoubleEquals": "off"
+				"noDoubleEquals": "off",
+				"noVar": "off"
 			}
 		}
 	},
@@ -22,6 +20,6 @@
 		"lineWidth": 100
 	},
 	"files": {
-		"ignore": [".venv", "node_modules", "dist"]
+		"includes": ["**", "!**/.venv", "!**/node_modules", "!**/dist"]
 	}
 }
