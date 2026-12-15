@@ -1,13 +1,14 @@
+WEB_PORT := $(if $(strip $(WEB_PORT)),$(strip $(WEB_PORT)),8000)
 DOCKER_RUN_ARGS := --rm --user $(shell id -u):$(shell id -g) -v $(CURDIR):/app -w /app node:24-slim
-DOCKER_PW_ARGS := --rm --network host --user $(shell id -u):$(shell id -g) -e HOME=/tmp -e E2E_IN_DOCKER=1 -v $(CURDIR):/app -w /app mcr.microsoft.com/playwright:v1.63.0-noble
+DOCKER_PW_ARGS := --rm --network host --user $(shell id -u):$(shell id -g) -e HOME=/tmp -e E2E_IN_DOCKER=1 -e WEB_PORT=$(WEB_PORT) -v $(CURDIR):/app -w /app mcr.microsoft.com/playwright:v1.63.0-noble
 
 .PHONY: help up test test-py coverage test-js test-e2e lint lint-py lint-js format format-py format-js
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-up: ## Run dev server with auto-reload (http://localhost:8000)
-	ERLO_ALLOW_INJECTION=1 PYTHONPATH=src uv run uvicorn erlobiznes.web_app:app --reload --reload-include "*.js" --reload-include "*.css" --reload-include "*.html" --host 0.0.0.0 --port 8000
+up: ## Run dev server with auto-reload (port WEB_PORT, default 8000)
+	ERLO_ALLOW_INJECTION=1 PYTHONPATH=src uv run uvicorn erlobiznes.web_app:app --reload --reload-include "*.js" --reload-include "*.css" --reload-include "*.html" --host 0.0.0.0 --port $(WEB_PORT)
 
 test: test-py test-js ## Run all suites (pytest + vitest)
 	@echo "All tests done"

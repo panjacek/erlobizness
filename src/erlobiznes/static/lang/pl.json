@@ -5,6 +5,22 @@
 	"brak": "brak",
 	"in_jail": "(W więzieniu)",
 	"network_error": "Błąd połączenia.",
+	"page_title": "ErloBiznes - Biznesowa Przygoda",
+	"net_worth": "Majątek: {value} $",
+	"bankrupt_suffix": "(bankrut)",
+	"mortgage_btn": "Zastaw",
+	"no_mortgageable": "Brak nieruchomości do zastawienia.",
+	"build_house": "Buduj dom",
+	"build_hotel": "Buduj hotel",
+	"sell_building": "Sprzedaj budynek",
+	"auction_error": "Błąd licytacji",
+	"trade_error": "Błąd handlu",
+	"mortgage_confirm": "Zastawić {name}?",
+	"unmortgage_confirm": "Wykupić zastaw {name}?",
+	"rent_claim_text": "{owner} może pobrać {amount}$ czynszu od {payer} ({field})",
+	"payment_rent_text": "{name} — czynsz {amount}$",
+	"payment_tax_text": "{name} — podatek {amount}$",
+	"payment_card_text": "{name} — karta Szansy {amount}$",
 	"titles": {
 		"ErloBiznes": "ErloBiznes",
 		"Dziennik zdarzeń": "Dziennik zdarzeń",
@@ -12,6 +28,9 @@
 		"Rzuć kośćmi": "Rzuć kośćmi",
 		"Resetuj grę": "Resetuj grę",
 		"Handluj": "Handluj",
+		"Szansa": "Szansa",
+		"Info": "Info",
+		"OK": "OK",
 		"Zaproponuj Handel": "Zaproponuj Handel",
 		"Gracz:": "Gracz:",
 		"Akcja:": "Akcja:",
@@ -36,11 +55,70 @@
 		"Obecna oferta:": "Obecna oferta:",
 		"Twoja oferta ($):": "Twoja oferta ($):",
 		"Licytuj": "Licytuj",
-		"Pass": "Pass"
+		"Pass": "Pass",
+		"Motyw": "Motyw",
+		"Klasyczny papier": "Klasyczny papier",
+		"Ciemny": "Ciemny",
+		"Jasny minimal": "Jasny minimal",
+		"Retro CRT": "Retro CRT",
+		"Język": "Język",
+		"Zabudowa": "Zabudowa",
+		"Koniec gry (majątek)": "Koniec gry (majątek)",
+		"Zastaw nieruchomość, aby uzyskać środki:": "Zastaw nieruchomość, aby uzyskać środki:",
+		"Kup teraz": "Kup teraz",
+		"Nie stać cię na płatność": "Nie stać cię na płatność",
+		"Zapłać": "Zapłać",
+		"Upomnienie się o czynsz": "Upomnienie się o czynsz",
+		"Pobierz czynsz": "Pobierz czynsz",
+		"Rezygnuję": "Rezygnuję",
+		"Jak grać?": "Jak grać?",
+		"Sprzedaj budynki, aby uzyskać środki:": "Sprzedaj budynki, aby uzyskać środki:"
 	},
 	"trade": {
 		"wants_to_buy": "{proposer} chce kupić od Ciebie pole {property} za {price}$. Co robisz, {target}?",
 		"wants_to_sell": "{proposer} chce sprzedać Ci pole {property} za {price}$. Co robisz, {target}?",
 		"invalid_data": "Błędne dane handlu!"
+	},
+	"rules": {
+		"title": "Zasady gry — szybki start",
+		"close": "Zamknij",
+		"sections": [
+			{
+				"h": "Cel gry",
+				"b": "Bądź najbogatszym graczem. Wygrywasz, gdy wszyscy przeciwnicy zbankrutują, albo wygrywasz grę na czas, mając największy majątek (gotówka + nieruchomości + budynki). Zaczynasz z 3000 $."
+			},
+			{
+				"h": "Twoja kolejka",
+				"b": "Kliknij „Rzuć kośćmi”. Poruszasz się o sumę oczek na dwóch kościach. Dublet = dodatkowy rzut, ale drugi dublet z rzędu wysyła Cię do więzienia. Za przejście przez Start dostajesz 400 $. Gracze grają na zmianę na jednym ekranie (hot-seat)."
+			},
+			{
+				"h": "Kupowanie i licytacja",
+				"b": "Gdy staniesz na wolnym polu, możesz je kupić za cenę z planszy. Jeśli nie chcesz kupić (albo nie masz pieniędzy), pole trafia na licytację dla obu graczy — zaczyna się od połowy ceny, przebijasz na zmianę albo pasujesz."
+			},
+			{
+				"h": "Czynsz i całe kraje",
+				"b": "Jeśli staniesz na cudzym polu, właściciel musi upomnieć się o czynsz przed kolejnym rzutem — kliknij „Pobierz czynsz” albo „Rezygnuję”. Gdy właściciel ma wszystkie miasta jednego kraju i są niezabudowane, czynsz jest podwójny."
+			},
+			{
+				"h": "Koleje i media",
+				"b": "Koleje płacą 50/100/200/400 $ zależnie od liczby kolei właściciela. Media (Elektrownia, Wodociągi) płacą: suma kości × 8 (jedno media) lub × 20 (oba)."
+			},
+			{
+				"h": "Szansa i podatki",
+				"b": "Pole Szansa dobiera kartę (czerwoną lub niebieską): przesunięcie, pieniądze, więzienie albo karta wyjścia z więzienia. Pola podatkowe pobierają stałą opłatę (np. 200 $)."
+			},
+			{
+				"h": "Więzienie",
+				"b": "Do więzienia wysyłają: pole „Idź do więzienia”, karta Szansy i drugi dublet z rzędu. Siedzisz 2 kolejki bez ruchu i wychodzisz w trzeciej (albo używasz karty wyjścia). W więzieniu nie kupujesz, nie handlujesz, nie budujesz i nie pobierasz czynszu. Stanięcie na polu więzienia bez wysłania to tylko „odwiedziny” — nic się nie dzieje."
+			},
+			{
+				"h": "Domki i hotele",
+				"b": "Gdy masz wszystkie miasta kraju, buduj domki (maks. 4 na miasto), a potem hotel. Buduj równo w grupie: maks. 3 budynki na kolejkę i tylko 1 na miasto. Sprzedaż budynku wraca po połowie ceny. Zastawionej grupy nie zabudujesz."
+			},
+			{
+				"h": "Handel, zastaw, czynsz",
+				"b": "Handel: kliknij „Handluj”, wybierz gracza, akcję, nieruchomość i cenę; przeciwnik może przyjąć, odrzucić lub złożyć kontrofertę. Zastaw: kliknij swoją nieruchomość (chip), aby pożyczyć od banku; wykup kosztuje +10%. Nie stać Cię na płatność? Zastawiaj nieruchomości lub sprzedawaj budynki — inaczej bankrutujesz i oddajesz wszystko wierzycielowi albo bankowi."
+			}
+		]
 	}
 }

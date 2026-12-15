@@ -1,0 +1,124 @@
+{
+	"game_reset": "The game has been reset.",
+	"game_over": "Game over! Reset to play again.",
+	"game_over_winner": "Game over! Winner: {name}",
+	"brak": "none",
+	"in_jail": "(In jail)",
+	"network_error": "Connection error.",
+	"page_title": "ErloBiznes - Business Adventure",
+	"net_worth": "Net worth: {value} $",
+	"bankrupt_suffix": "(bankrupt)",
+	"mortgage_btn": "Mortgage",
+	"no_mortgageable": "No property to mortgage.",
+	"build_house": "Build house",
+	"build_hotel": "Build hotel",
+	"sell_building": "Sell building",
+	"auction_error": "Auction error",
+	"trade_error": "Trade error",
+	"mortgage_confirm": "Mortgage {name}?",
+	"unmortgage_confirm": "Redeem mortgage on {name}?",
+	"rent_claim_text": "{owner} may claim {amount}$ rent from {payer} ({field})",
+	"payment_rent_text": "{name} — rent {amount}$",
+	"payment_tax_text": "{name} — tax {amount}$",
+	"payment_card_text": "{name} — Chance card {amount}$",
+	"titles": {
+		"ErloBiznes": "ErloBiznes",
+		"Dziennik zdarzeń": "Event log",
+		"Wynik rzutu": "Roll result",
+		"Rzuć kośćmi": "Roll dice",
+		"Resetuj grę": "Reset game",
+		"Handluj": "Trade",
+		"Szansa": "Chance",
+		"Info": "Info",
+		"OK": "OK",
+		"Zaproponuj Handel": "Propose Trade",
+		"Gracz:": "Player:",
+		"Akcja:": "Action:",
+		"Chcę kupić (od niego)": "I want to buy (from them)",
+		"Chcę sprzedać (jemu)": "I want to sell (to them)",
+		"Nieruchomość:": "Property:",
+		"Cena ($):": "Price ($):",
+		"Wyślij": "Send",
+		"Anuluj": "Cancel",
+		"Oferta Handlowa": "Trade Offer",
+		"Nowa cena ($):": "New price ($):",
+		"Akceptuj": "Accept",
+		"Odrzuć": "Reject",
+		"Kontroferta": "Counter-offer",
+		"Wyślij Kontrofertę": "Send Counter-offer",
+		"Akty Własności:": "Property titles:",
+		"Decyzja o zakupie": "Purchase decision",
+		"Kup": "Buy",
+		"Pomiń": "Skip",
+		"Koniec Gry": "Game Over",
+		"Licytacja": "Auction",
+		"Obecna oferta:": "Current bid:",
+		"Twoja oferta ($):": "Your bid ($):",
+		"Licytuj": "Bid",
+		"Pass": "Pass",
+		"Motyw": "Theme",
+		"Klasyczny papier": "Classic paper",
+		"Ciemny": "Dark",
+		"Jasny minimal": "Light minimal",
+		"Retro CRT": "Retro CRT",
+		"Język": "Language",
+		"Zabudowa": "Building",
+		"Koniec gry (majątek)": "End game (net worth)",
+		"Zastaw nieruchomość, aby uzyskać środki:": "Mortgage a property to raise funds:",
+		"Kup teraz": "Buy now",
+		"Nie stać cię na płatność": "You cannot afford the payment",
+		"Zapłać": "Pay",
+		"Upomnienie się o czynsz": "Rent claim",
+		"Pobierz czynsz": "Collect rent",
+		"Rezygnuję": "Forfeit",
+		"Jak grać?": "How to play?",
+		"Sprzedaj budynki, aby uzyskać środki:": "Sell buildings to raise funds:"
+	},
+	"trade": {
+		"wants_to_buy": "{proposer} wants to buy {property} from you for {price}$. What do you do, {target}?",
+		"wants_to_sell": "{proposer} wants to sell you {property} for {price}$. What do you do, {target}?",
+		"invalid_data": "Invalid trade data!"
+	},
+	"rules": {
+		"title": "Game rules — quick start",
+		"close": "Close",
+		"sections": [
+			{
+				"h": "Goal",
+				"b": "Be the richest player. You win when all opponents go bankrupt, or by winning the timed game with the highest net worth (cash + properties + buildings). You start with 3000 $."
+			},
+			{
+				"h": "Your turn",
+				"b": "Click “Roll dice”. You move by the total of both dice. Doubles grant an extra roll, but a second double in a row sends you to jail. Passing Start pays 400 $. Players take turns on one screen (hot-seat)."
+			},
+			{
+				"h": "Buying and auctions",
+				"b": "When you land on a free field you may buy it at the board price. If you decline (or cannot afford it), the field goes to auction for both players, starting at half price; bid against each other or pass."
+			},
+			{
+				"h": "Rent and full countries",
+				"b": "If you land on someone else's field, the owner must claim rent before the next roll — click “Collect rent” or “Forfeit”. Owning every unimproved city of a country doubles the rent."
+			},
+			{
+				"h": "Railways and utilities",
+				"b": "Railways pay 50/100/200/400 $ depending on how many the owner has. Utilities (Power Plant, Waterworks) pay: dice total × 8 (one utility) or × 20 (both)."
+			},
+			{
+				"h": "Chance and tax",
+				"b": "A Chance field draws a card (red or blue): move, money, jail, or a get-out-of-jail card. Tax fields charge a fixed fee (e.g. 200 $)."
+			},
+			{
+				"h": "Jail",
+				"b": "You go to jail via “Go to Jail”, a Chance card, or a second consecutive double. You sit out 2 turns and leave on the third (or use a get-out-of-jail card). In jail you cannot buy, trade, build or collect rent. Merely landing on the jail field is just visiting — nothing happens."
+			},
+			{
+				"h": "Houses and hotels",
+				"b": "With every city of a country you can build houses (max 4 per city), then a hotel. Build evenly: max 3 buildings per turn and only 1 per city. Selling a building returns half price. You cannot build on a mortgaged group."
+			},
+			{
+				"h": "Trading, mortgage and rent",
+				"b": "Trading: click “Trade”, pick a player, action, property and price; the opponent can accept, reject or counter. Mortgage: click your property chip to borrow from the bank; redeeming costs +10%. Cannot afford a payment? Mortgage properties or sell buildings — otherwise you go bankrupt and hand everything to the creditor or the bank."
+			}
+		]
+	}
+}

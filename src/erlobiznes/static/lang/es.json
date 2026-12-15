@@ -1,0 +1,124 @@
+{
+	"game_reset": "El juego se ha reiniciado.",
+	"game_over": "¡Fin del juego! Reinicia para jugar otra vez.",
+	"game_over_winner": "¡Fin del juego! Ganador: {name}",
+	"brak": "ninguno",
+	"in_jail": "(En la cárcel)",
+	"network_error": "Error de conexión.",
+	"page_title": "ErloBiznes - Aventura empresarial",
+	"net_worth": "Patrimonio: {value} $",
+	"bankrupt_suffix": "(quiebra)",
+	"mortgage_btn": "Hipotecar",
+	"no_mortgageable": "Sin propiedad para hipotecar.",
+	"build_house": "Construir casa",
+	"build_hotel": "Construir hotel",
+	"sell_building": "Vender edificio",
+	"auction_error": "Error de subasta",
+	"trade_error": "Error de comercio",
+	"mortgage_confirm": "¿Hipotecar {name}?",
+	"unmortgage_confirm": "¿Recuperar la hipoteca de {name}?",
+	"rent_claim_text": "{owner} puede reclamar {amount}$ de alquiler a {payer} ({field})",
+	"payment_rent_text": "{name} — alquiler {amount}$",
+	"payment_tax_text": "{name} — impuesto {amount}$",
+	"payment_card_text": "{name} — carta de Suerte {amount}$",
+	"titles": {
+		"ErloBiznes": "ErloBiznes",
+		"Dziennik zdarzeń": "Registro",
+		"Wynik rzutu": "Resultado",
+		"Rzuć kośćmi": "Tirar dados",
+		"Resetuj grę": "Reiniciar",
+		"Handluj": "Comerciar",
+		"Szansa": "Suerte",
+		"Info": "Info",
+		"OK": "OK",
+		"Zaproponuj Handel": "Proponer comercio",
+		"Gracz:": "Jugador:",
+		"Akcja:": "Acción:",
+		"Chcę kupić (od niego)": "Quiero comprar (de él)",
+		"Chcę sprzedać (jemu)": "Quiero vender (para él)",
+		"Nieruchomość:": "Propiedad:",
+		"Cena ($):": "Precio ($):",
+		"Wyślij": "Enviar",
+		"Anuluj": "Cancelar",
+		"Oferta Handlowa": "Oferta comercial",
+		"Nowa cena ($):": "Precio nuevo ($):",
+		"Akceptuj": "Aceptar",
+		"Odrzuć": "Rechazar",
+		"Kontroferta": "Contraoferta",
+		"Wyślij Kontrofertę": "Enviar contraoferta",
+		"Akty Własności:": "Títulos de propiedad:",
+		"Decyzja o zakupie": "Decisión de compra",
+		"Kup": "Comprar",
+		"Pomiń": "Saltar",
+		"Koniec Gry": "Fin del juego",
+		"Licytacja": "Subasta",
+		"Obecna oferta:": "Puja actual:",
+		"Twoja oferta ($):": "Tu puja ($):",
+		"Licytuj": "Pujar",
+		"Pass": "Pasar",
+		"Motyw": "Tema",
+		"Klasyczny papier": "Papel clásico",
+		"Ciemny": "Oscuro",
+		"Jasny minimal": "Claro mínimo",
+		"Retro CRT": "Retro CRT",
+		"Język": "Idioma",
+		"Zabudowa": "Construcción",
+		"Koniec gry (majątek)": "Terminar (patrimonio)",
+		"Zastaw nieruchomość, aby uzyskać środki:": "Hipoteca una propiedad para obtener fondos:",
+		"Kup teraz": "Comprar ahora",
+		"Nie stać cię na płatność": "No puedes pagar",
+		"Zapłać": "Pagar",
+		"Upomnienie się o czynsz": "Reclamo de alquiler",
+		"Pobierz czynsz": "Cobrar alquiler",
+		"Rezygnuję": "Renuncio",
+		"Jak grać?": "¿Cómo jugar?",
+		"Sprzedaj budynki, aby uzyskać środki:": "Vende edificios para obtener fondos:"
+	},
+	"trade": {
+		"wants_to_buy": "{proposer} quiere comprarte {property} por {price}$. ¿Qué haces, {target}?",
+		"wants_to_sell": "{proposer} quiere venderte {property} por {price}$. ¿Qué haces, {target}?",
+		"invalid_data": "¡Datos de comercio inválidos!"
+	},
+	"rules": {
+		"title": "Reglas — inicio rápido",
+		"close": "Cerrar",
+		"sections": [
+			{
+				"h": "Objetivo",
+				"b": "Sé el jugador más rico. Ganas cuando todos los rivales quiebran, o ganas la partida por tiempo con el mayor patrimonio (efectivo + propiedades + edificios). Empiezas con 3000 $."
+			},
+			{
+				"h": "Tu turno",
+				"b": "Pulsa «Tirar dados». Avanzas la suma de ambos dados. El doble da un tiro extra, pero el segundo doble seguido te manda a la cárcel. Pasar la Salida paga 400 $. Los jugadores se turnan en una pantalla."
+			},
+			{
+				"h": "Compra y subastas",
+				"b": "Al caer en una casilla libre puedes comprarla al precio del tablero. Si no compras (o no puedes), la casilla sale a subasta para ambos desde la mitad del precio; puja por turnos o pasa."
+			},
+			{
+				"h": "Alquiler y países completos",
+				"b": "Si caes en la casilla de otro, el dueño debe reclamar el alquiler antes del siguiente tiro: «Cobrar alquiler» o «Renuncio». Tener todas las ciudades sin construir de un país duplica el alquiler."
+			},
+			{
+				"h": "Ferrocarriles y servicios",
+				"b": "Los ferrocarriles pagan 50/100/200/400 $ según cuántos tenga el dueño. Servicios (Central, Agua): suma de dados × 8 (uno) o × 20 (ambos)."
+			},
+			{
+				"h": "Suerte e impuestos",
+				"b": "La casilla Suerte roba una carta (roja o azul): movimiento, dinero, cárcel o carta de salida. El impuesto es fijo (p. ej. 200 $)."
+			},
+			{
+				"h": "Cárcel",
+				"b": "Vas a la cárcel con «Ve a la cárcel», una carta o un segundo doble seguido. Cumples 2 turnos sin moverte y sales en el tercero (o usas la carta). En la cárcel no compras, comercias, construyes ni cobras. Caer en la cárcel sin ir preso es solo visita."
+			},
+			{
+				"h": "Casas y hoteles",
+				"b": "Con todas las ciudades de un país construye casas (máx. 4 por ciudad) y luego un hotel. Construye parejo: máx. 3 edificios por turno y 1 por ciudad. Vender devuelve la mitad. No construyas en grupos hipotecados."
+			},
+			{
+				"h": "Comercio, hipoteca y alquiler",
+				"b": "Comercio: pulsa «Comerciar», elige jugador, acción, propiedad y precio; el rival acepta, rechaza o contraoferta. Hipoteca: pulsa tu propiedad para pedir al banco; recuperar cuesta +10%. ¿No puedes pagar? Hipoteca o vende edificios, o quiebras y lo entregas todo al acreedor o al banco."
+			}
+		]
+	}
+}

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ErloBiznes - Biznesowa Przygoda</title>
-    <link rel="stylesheet" href="/static/style.css?v=9">
+    <link rel="stylesheet" href="/static/style.css?v=16">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
 </head>
 
@@ -14,11 +14,19 @@
         <header>
             <h1>ErloBiznes</h1>
             <div class="header-right">
+                <button id="rules-btn" class="btn secondary rules-open-btn" data-i18n="Jak grać?">Jak grać?</button>
+                <select id="lang-select" class="theme-select lang-select" aria-label="Język">
+                    <option value="pl">Polski</option>
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="de">Deutsch</option>
+                    <option value="zh">中文（普通话）</option>
+                </select>
                 <select id="theme-select" class="theme-select" aria-label="Motyw">
-                    <option value="paper">Klasyczny papier</option>
-                    <option value="dark">Ciemny</option>
-                    <option value="light">Jasny minimal</option>
-                    <option value="retro">Retro CRT</option>
+                    <option value="paper" data-i18n="Klasyczny papier">Klasyczny papier</option>
+                    <option value="dark" data-i18n="Ciemny">Ciemny</option>
+                    <option value="light" data-i18n="Jasny minimal">Jasny minimal</option>
+                    <option value="retro" data-i18n="Retro CRT">Retro CRT</option>
                 </select>
             </div>
         </header>
@@ -58,6 +66,12 @@
                             style="width: 100%; height: 70px; font-size: 1.4rem; border-radius: 1.5rem;">Rzuć
                             kośćmi</button>
                     </div>
+
+                    <div id="build-panel" class="build-panel" style="display:none;">
+                        <h3 data-i18n="Zabudowa">Zabudowa</h3>
+                        <div id="build-list"></div>
+                    </div>
+                    <button id="end-timed-btn" class="btn secondary" data-i18n="Koniec gry (majątek)">Koniec gry (majątek)</button>
 
                     <div class="bottom-actions">
                         <button id="reset-btn" class="btn secondary" data-i18n="Resetuj grę" style="width: 100%; opacity: 0.6;">Resetuj
@@ -112,25 +126,29 @@
             <h3 data-i18n="Decyzja o zakupie">Decyzja o zakupie</h3>
             <p id="buy-modal-text"></p>
             <div id="buy-mortgage-section" style="display:none; margin-top: 10px;">
-                <p style="font-size: 0.85rem; color: var(--text-muted);">Zastaw nieruchomość, aby uzyskać środki:</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="Zastaw nieruchomość, aby uzyskać środki:">Zastaw nieruchomość, aby uzyskać środki:</p>
                 <div id="buy-mortgage-list"></div>
-                <button id="buy-try-btn" class="btn primary" style="margin-top:8px;display:none;">Kup teraz</button>
+                <button id="buy-try-btn" class="btn primary" style="margin-top:8px;display:none;" data-i18n="Kup teraz">Kup teraz</button>
             </div>
             <div class="modal-actions">
                 <button id="buy-accept" class="btn primary" data-i18n="Kup">Kup</button>
                 <button id="buy-decline" class="btn secondary" data-i18n="Pomiń">Pomiń</button>
-                <button id="buy-auction-btn" class="btn secondary" style="display:none;">Licytuj</button>
+                <button id="buy-auction-btn" class="btn secondary" style="display:none;" data-i18n="Licytuj">Licytuj</button>
             </div>
         </div>
     </div>
 
     <div id="payment-modal" class="modal">
         <div class="modal-content">
-            <h3>Nie stać cię na płatność</h3>
+            <h3 data-i18n="Nie stać cię na płatność">Nie stać cię na płatność</h3>
             <p id="payment-modal-text"></p>
             <div id="payment-mortgage-list"></div>
+            <div id="payment-buildings-section" style="display:none; margin-top: 10px;">
+                <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="Sprzedaj budynki, aby uzyskać środki:">Sprzedaj budynki, aby uzyskać środki:</p>
+                <div id="payment-buildings-list"></div>
+            </div>
             <div class="modal-actions">
-                <button id="payment-resolve-btn" class="btn primary">Zapłać</button>
+                <button id="payment-resolve-btn" class="btn primary" data-i18n="Zapłać">Zapłać</button>
             </div>
         </div>
     </div>
@@ -151,6 +169,17 @@
         </div>
     </div>
 
+    <div id="rent-claim-modal" class="modal">
+        <div class="modal-content">
+            <h3 data-i18n="Upomnienie się o czynsz">Upomnienie się o czynsz</h3>
+            <p id="rent-claim-text"></p>
+            <div class="modal-actions">
+                <button id="rent-claim-btn" class="btn primary" data-i18n="Pobierz czynsz">Pobierz czynsz</button>
+                <button id="rent-forgo-btn" class="btn secondary" data-i18n="Rezygnuję">Rezygnuję</button>
+            </div>
+        </div>
+    </div>
+
     <div id="game-over-modal" class="modal">
         <div class="modal-content">
             <h3 data-i18n="Koniec Gry">Koniec Gry</h3>
@@ -161,7 +190,29 @@
         </div>
     </div>
 
-    <script src="/static/main.js?v=11"></script>
+
+    <div id="info-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+        <div class="modal-content info-content">
+            <div id="info-modal-kicker" class="info-kicker"></div>
+            <h3 id="info-modal-title"></h3>
+            <p id="info-modal-text"></p>
+            <div class="modal-actions">
+                <button id="info-ok-btn" class="btn primary" data-i18n="OK">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rules-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <div class="modal-content rules-content">
+            <h3 id="rules-title">Zasady gry</h3>
+            <div id="rules-body" class="rules-body"></div>
+            <div class="modal-actions">
+                <button id="rules-close-btn" class="btn primary">Zamknij</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/main.js?v=26"></script>
 </body>
 
 </html>

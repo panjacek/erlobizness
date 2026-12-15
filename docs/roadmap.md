@@ -21,17 +21,16 @@ Single global `ErloGame` + `current_player_idx` module globals in
 See [`eurobiznes_rules.md`](eurobiznes_rules.md) for the source rules.
 
 - [x] **Auction** when player declines to buy (banker auctions at half price)
-- [ ] **Building**: houses (max 4/city), hotels, proportional-build rule,
-      max 3 houses per round; needs UI + ownership model extension
-- [ ] **Mortgage** (zastaw): borrow from bank, redeem +10% interest;
-      bankruptcy flow should force selling buildings/mortgages first
-- [ ] **Rent claiming**: owner must demand rent before next roll (currently
-      automatic); changes turn-flow API
-- [ ] **Chance decks full content**: 2 x 16 cards (currently 5 red + 3 blue
-      stubs)
-- [ ] **Start reward exception**: no 400$ when heading straight to jail
-- [ ] **Win condition**: timed game end -> cash + property value count
-      (currently only bankruptcy ends the game)
+- [x] **Building**: houses (max 4/city), hotels, proportional-build rule,
+      max 3 per round; API + frontend build panel (2026-12-12)
+- [x] **Mortgage** (zastaw): borrow from bank, redeem +10% interest;
+      bankruptcy liquidates buildings then mortgages/transfers (2026-12-12)
+- [x] **Rent claiming**: owner must demand rent before next roll
+      (`POST /rent/claim`); roll blocked while claim pending (2026-12-12)
+- [x] **Chance decks full content**: 2 x 16 cards (2026-12-12)
+- [x] **Start reward exception**: no 400$ when heading straight to jail
+- [x] **Win condition**: timed game end -> net-worth count
+      (`POST /game/end`); sole-survivor ending (2026-12-12)
 
 ## Smaller items
 
@@ -39,8 +38,16 @@ See [`eurobiznes_rules.md`](eurobiznes_rules.md) for the source rules.
 - [ ] README screenshot (`make screenshot` target idea: Playwright Docker
       one-liner against running server)
 - [ ] Mobile layout pass for board/dice panels
-- [ ] i18n: single source of truth instead of `lang_pl.py` +
-      `static/lang/pl.json` split
+- [x] Board field labels scale with board size (2026-12-14): `.board-container`
+      is an inline-size container with `minmax(0, 1fr)` cells, `.field` font is
+      `clamp(0.6rem, 1.4cqw, 1.4rem)` + weight 500, and `fitFieldLabels()`
+      lowers/clips it per field so long names stay unbroken (full name in
+      `title`); pawn pieces scale with field height (`--pawn-scale`).
+      Side-panel rem text scales too via
+      `html { font-size: clamp(1rem, 0.9vw, 1.25rem) }`
+- [x] i18n switcher PL/EN/ES/DE/ZH (UI, backend messages, board, cards,
+      rules screen) — remaining: single source of truth instead of
+      `lang_*.py` + `static/lang/*.json` split
 
 ## Done (for context)
 

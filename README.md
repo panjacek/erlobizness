@@ -15,8 +15,10 @@ Two players hot-seat on one screen.
   server-side price validation
 - Structured roll API — frontend never parses human-readable messages;
   per-move animation data (`moves[]`) drives dice + pawn movement
-- i18n-ready: backend messages in `lang_pl.py`, UI strings via
-  `data-i18n` keys in `static/lang/pl.json`
+- i18n in 5 languages (Polski / English / Español / Deutsch / 中文普通话):
+  header switcher translates UI, board names, log messages and chance cards
+  (backend `lang_*.py` + frontend `static/lang/*.json`); in-game "How to
+  play?" rules screen for new players (auto-opens on first visit)
 
 ## Quick start
 

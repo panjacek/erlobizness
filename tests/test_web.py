@@ -14,6 +14,9 @@ def isolated_save_path(tmp_path, monkeypatch):
 
     path = tmp_path / "erlo_save.json"
     monkeypatch.setattr(web_app, "SAVE_PATH", str(path))
+    # Language persists on the shared app (and in saves); pin it so message
+    # assertions stay in the default Polish regardless of ambient state.
+    web_app.app.state.game.set_lang("pl")
     return path
 
 
@@ -65,6 +68,88 @@ def test_roll_dice(mocker):
         assert move["end"] == (move["start"] + roll["total"]) % 40
     for prev, nxt in zip(moves, moves[1:]):
         assert nxt["start"] == prev["end"]
+
+
+def test_roll_returns_chance_card_for_popup(mocker):
+    client.post("/reset")
+    game = app.state.game
+    card = next(c for c in game.red_deck.cards if c.text == "Wracasz do Startu")
+    game.red_deck.deck.remove(card)
+    game.red_deck.deck.insert(0, card)
+    mocker.patch.object(game.dice, "roll", side_effect=[3, 4])
+
+    data = client.post("/roll").json()
+
+    assert data["popups"] == [
+        {
+            "kind": "chance",
+            "title": "Wracasz do Startu",
+            "message": game.messages["card_move_start"],
+        }
+    ]
+    assert any("Wracasz do Startu:" in m for m in data["messages"])
+
+
+def test_chance_charge_defers_to_payment_modal(mocker):
+    client.post("/reset")
+    game = app.state.game
+    p = game.players[0]
+    p.money = 50
+    wieden = game.board.fields[39]
+    p.properties.append(wieden)
+    card = next(
+        c
+        for c in game.red_deck.cards
+        if c.text == "Płacisz składkę ubezpieczeniową 200 $"
+    )
+    game.red_deck.deck.remove(card)
+    game.red_deck.deck.insert(0, card)
+    mocker.patch.object(game.dice, "roll", side_effect=[3, 4])
+
+    data = client.post("/roll").json()
+
+    assert data["state"]["pending_payment"] == {
+        "player_idx": 0,
+        "amount": 200,
+        "recipient_idx": None,
+        "reason": "card",
+    }
+    assert data["state"]["game_over"] is False
+    assert data["state"]["players"][0]["bankrupt"] is False
+    assert data["state"]["players"][0]["money"] == 50
+
+    mortgage = client.post(
+        "/mortgage", json={"player_idx": 0, "property_id": wieden["id"]}
+    ).json()
+    assert mortgage["state"]["players"][0]["money"] == 450
+    assert mortgage["state"]["pending_payment"] is not None
+
+    resolved = client.post("/payment/resolve").json()
+    assert resolved["state"]["pending_payment"] is None
+    assert resolved["state"]["players"][0]["bankrupt"] is False
+    assert resolved["state"]["players"][0]["money"] == 250
+    assert resolved["state"]["current_player_idx"] == 1
+
+
+def test_roll_returns_jail_popup(mocker):
+    client.post("/reset")
+    game = app.state.game
+    jail_idx = next(
+        i for i, f in enumerate(game.board.fields) if f["type"] == "go_to_jail"
+    )
+    game.players[0].position = (jail_idx - 3) % 40
+    mocker.patch.object(game.dice, "roll", side_effect=[1, 2])
+
+    data = client.post("/roll").json()
+
+    assert data["popups"] == [
+        {
+            "kind": "info",
+            "title": game.messages["popup_jail_title"],
+            "message": game.messages["go_to_jail"].format(name=game.players[0].name),
+        }
+    ]
+    assert game.players[0].in_jail is True
 
 
 def test_roll_blocked_while_purchase_pending(mocker):
@@ -142,6 +227,30 @@ def test_reset_game():
         assert p["money"] == 3000
 
 
+def test_reset_banker_idx_bool_falls_back_to_zero():
+    # bool is an int subclass (True == 1); must not be accepted as idx 1.
+    resp = client.post("/reset", json={"banker_idx": True})
+    assert resp.status_code == 200
+    banker_idx = resp.json()["state"]["banker_idx"]
+    assert banker_idx == 0
+    assert type(banker_idx) is int
+    assert client.get("/state").json()["banker_idx"] == 0
+
+
+def test_reset_banker_idx_out_of_range_falls_back_to_zero():
+    resp = client.post("/reset", json={"banker_idx": 99})
+    assert resp.status_code == 200
+    assert resp.json()["state"]["banker_idx"] == 0
+    assert client.get("/state").json()["banker_idx"] == 0
+
+
+def test_reset_banker_idx_valid_accepted():
+    resp = client.post("/reset", json={"banker_idx": 1})
+    assert resp.status_code == 200
+    assert resp.json()["state"]["banker_idx"] == 1
+    client.post("/reset")
+
+
 class TestPersistenceWeb:
     def test_roll_writes_save_file(self, mocker, isolated_save_path):
         client.post("/reset")
@@ -154,11 +263,16 @@ class TestPersistenceWeb:
         assert "players" in data
         assert data["version"] == 1
 
-    def test_reset_deletes_save_file(self, isolated_save_path):
+    def test_reset_persists_fresh_game_and_language(self, isolated_save_path):
         isolated_save_path.write_text("{}")
+        client.post("/lang", json={"lang": "es"})
         resp = client.post("/reset")
         assert resp.status_code == 200
-        assert not isolated_save_path.exists()
+        assert resp.json()["state"]["lang"] == "es"
+        assert isolated_save_path.exists()
+        data = json.loads(isolated_save_path.read_text())
+        assert data["lang"] == "es"
+        assert data["players"][0]["money"] == 3000
 
     def test_debug_state_disabled_without_env(self, monkeypatch):
         monkeypatch.delenv("ERLO_ALLOW_INJECTION", raising=False)
@@ -379,7 +493,8 @@ class TestAuctionWeb:
     def test_full_auction_flow_roll_decline_bid_pass(self, mocker):
         client.post("/reset")
         g = app.state.game
-        mocker.patch.object(g.dice, "roll", side_effect=[1, 2, 3, 4])
+        # Player 1's later roll lands on tax (4), not random chance.
+        mocker.patch.object(g.dice, "roll", side_effect=[1, 2, 1, 3])
 
         resp = client.post("/roll").json()
         assert resp["state"]["pending_purchase"] is not None
@@ -406,7 +521,9 @@ class TestAuctionWeb:
     def test_full_auction_flow_no_bids(self, mocker):
         client.post("/reset")
         g = app.state.game
-        mocker.patch.object(g.dice, "roll", side_effect=[1, 2, 3, 4])
+        # First roll lands on unowned Ateny (3); after the auction, player 1
+        # rolls 4 onto the tax field (no random chance-card branch).
+        mocker.patch.object(g.dice, "roll", side_effect=[1, 2, 1, 3])
 
         client.post("/roll")
         resp = client.post("/purchase/decide", json={"decision": "decline"}).json()
