@@ -6,6 +6,10 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
+    groups:
+      uv:
+        patterns:
+          - "*"
 
   - package-ecosystem: "npm"
     directory: "/"
@@ -13,6 +17,10 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
+    groups:
+      npm_and_yarn:
+        patterns:
+          - "*"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -20,3 +28,7 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
+    groups:
+      github_actions:
+        patterns:
+          - "*"
