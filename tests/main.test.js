@@ -1231,7 +1231,7 @@ describe("main.js tests", () => {
 			releaseFirst = resolve;
 		});
 		let callCount = 0;
-		const mockFetch = vi.fn((url, opts) => {
+		const mockFetch = vi.fn((_url, opts) => {
 			calls.push(JSON.parse(opts.body).lang);
 			callCount += 1;
 			const gate = callCount === 1 ? firstGate : Promise.resolve();

@@ -1,6 +1,6 @@
 WEB_PORT := $(if $(strip $(WEB_PORT)),$(strip $(WEB_PORT)),8000)
-DOCKER_RUN_ARGS := --rm --user $(shell id -u):$(shell id -g) -v $(CURDIR):/app -w /app node:24-slim
-DOCKER_PW_ARGS := --rm --network host --user $(shell id -u):$(shell id -g) -e HOME=/tmp -e E2E_IN_DOCKER=1 -e WEB_PORT=$(WEB_PORT) -v $(CURDIR):/app -w /app mcr.microsoft.com/playwright:v1.63.0-noble
+DOCKER_RUN_ARGS := --rm --user $(shell id -u):$(shell id -g) -e NPM_CONFIG_UPDATE_NOTIFIER=false -v $(CURDIR):/app -w /app node:26.14.0-slim
+DOCKER_PW_ARGS := --rm --network host --user $(shell id -u):$(shell id -g) -e HOME=/tmp -e E2E_IN_DOCKER=1 -e NPM_CONFIG_UPDATE_NOTIFIER=false -e WEB_PORT=$(WEB_PORT) -v $(CURDIR):/app -w /app mcr.microsoft.com/playwright:v1.65.2-noble
 
 .PHONY: help up test test-py coverage test-js test-e2e lint lint-py lint-js format format-py format-js
 
