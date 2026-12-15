@@ -18,9 +18,9 @@ Lint + unit run independently; the browser suite gates on them:
 |-----|---------|---------|
 | python / lint | uv + ruff | `ruff check .` + `ruff format --check .` |
 | python / unit tests | uv + pytest + coverage | `make coverage` (uploads `coverage.xml` artifact) |
-| js / lint | node 24 + biome | `npx @biomejs/biome lint .` |
-| js / unit tests | node 24 + vitest (jsdom) | `npx vitest run` |
-| e2e / browser tests | uv + node 24 + Playwright Chromium | `npx playwright test` |
+| js / lint | node 26 + biome | `npx @biomejs/biome lint .` |
+| js / unit tests | node 26 + vitest (jsdom) | `npx vitest run` |
+| e2e / browser tests | uv + node 26 + Playwright Chromium | `npx playwright test` |
 
 The e2e job needs both stacks: it checks out, syncs python deps, installs
 Chromium (`--with-deps`) and runs the suite — the playwright `webServer`

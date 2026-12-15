@@ -312,7 +312,7 @@ async function rollDice() {
 				message: popup.message,
 			});
 		}
-	} catch (e) {
+	} catch {
 		addLog(t("network_error"));
 	} finally {
 		// Keep the button dead when the game ended, a trade blocks turns,
@@ -814,7 +814,7 @@ function checkPurchaseState() {
 }
 
 function checkPaymentState() {
-	if (!gameState || !gameState.pending_payment || gameState.game_over) {
+	if (!gameState?.pending_payment || gameState.game_over) {
 		paymentModal.style.display = "none";
 		return;
 	}
@@ -1283,7 +1283,7 @@ tradeInitCancelBtn.addEventListener("click", () => {
 
 function updateTradeProperties() {
 	const action = tradeActionSelect.value;
-	const targetIdx = Number.parseInt(tradeTargetSelect.value);
+	const targetIdx = Number.parseInt(tradeTargetSelect.value, 10);
 	if (Number.isNaN(targetIdx)) return;
 	const myIdx = gameState.current_player_idx;
 	const ownerIdx = action === "buy" ? targetIdx : myIdx;
@@ -1301,10 +1301,10 @@ tradeTargetSelect.addEventListener("change", updateTradeProperties);
 tradeActionSelect.addEventListener("change", updateTradeProperties);
 
 tradeInitSendBtn.addEventListener("click", async () => {
-	const targetIdx = Number.parseInt(tradeTargetSelect.value);
+	const targetIdx = Number.parseInt(tradeTargetSelect.value, 10);
 	const action = tradeActionSelect.value;
 	const propName = tradePropertySelect.value;
-	const price = Number.parseInt(tradePriceInput.value);
+	const price = Number.parseInt(tradePriceInput.value, 10);
 
 	if (!propName || Number.isNaN(price) || price <= 0) {
 		alert(t("trade.invalid_data"));
@@ -1333,7 +1333,7 @@ tradeInitSendBtn.addEventListener("click", async () => {
 });
 
 async function sendTradeResponse(action, newPrice = null) {
-	if (!gameState || !gameState.active_trade) return;
+	if (!gameState?.active_trade) return;
 	tradeRespondModal.style.display = "none";
 	const res = await langFetch("/trade/respond", {
 		method: "POST",
@@ -1362,7 +1362,7 @@ tradeBtnCounter.addEventListener("click", () => {
 });
 
 tradeBtnSendCounter.addEventListener("click", () => {
-	const newPrice = Number.parseInt(tradeCounterPrice.value);
+	const newPrice = Number.parseInt(tradeCounterPrice.value, 10);
 	if (Number.isNaN(newPrice) || newPrice <= 0) return;
 	sendTradeResponse("counter", newPrice);
 });
@@ -1397,8 +1397,8 @@ paymentResolveBtn.addEventListener("click", async () => {
 });
 
 async function sendAuctionBid() {
-	if (!gameState || !gameState.active_auction) return;
-	const amount = Number.parseInt(auctionBidInput.value);
+	if (!gameState?.active_auction) return;
+	const amount = Number.parseInt(auctionBidInput.value, 10);
 	if (Number.isNaN(amount) || amount <= gameState.active_auction.current_bid) return;
 
 	const res = await langFetch("/auction/bid", {
@@ -1418,7 +1418,7 @@ async function sendAuctionBid() {
 }
 
 async function sendAuctionPass() {
-	if (!gameState || !gameState.active_auction) return;
+	if (!gameState?.active_auction) return;
 
 	const res = await langFetch("/auction/pass", {
 		method: "POST",
@@ -1614,7 +1614,7 @@ document.addEventListener("click", async (e) => {
 	if (!gameState) return;
 	const chip = e.target.closest(".property-chip");
 	if (!chip) return;
-	const propId = Number.parseInt(chip.dataset.propId);
+	const propId = Number.parseInt(chip.dataset.propId, 10);
 	if (Number.isNaN(propId)) return;
 
 	const player = gameState.players[gameState.current_player_idx];
